@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สวนกล้วยของอะตอม - Atom's Banana Garden</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Kanit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tone.js สำหรับเสียงประกอบเกมเบาๆ โดยไม่ต้องใช้ไฟล์เสียงภายนอก -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        :root {
+            --banana-yellow: #FACC15;
+            --banana-gold: #EAB308;
+            --banana-cream: #FEF9C3;
+            --leaf-green: #16A34A;
+            --leaf-dark: #14532D;
+            --leaf-light: #DCFCE7;
+            --soil-brown: #78350F;
+        }
+
+        body {
+            font-family: 'Prompt', 'Kanit', sans-serif;
+            background: linear-gradient(180deg, #FEF08A 0%, #DCFCE7 48%, #BBF7D0 100%);
+            min-height: 100vh;
+            color: #1E293B;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* อนิเมชั่นใบตองพลิ้วไหว */
+        @keyframes sway {
+            0%, 100% { transform: rotate(-2.5deg); }
+            50% { transform: rotate(2.5deg); }
+        }
+        .sway-slow {
+            transform-origin: bottom center;
+            animation: sway 5s ease-in-out infinite;
+        }
+        .sway-fast {
+            transform-origin: bottom center;
+            animation: sway 2.8s ease-in-out infinite;
+        }
+
+        /* อนิเมชั่นเด้งดึ๋งเมื่อกล้วยสุก */
+        @keyframes ripeBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-6px) scale(1.04); }
+        }
+        .ripe-bounce {
+            animation: ripeBounce 1.3s ease-in-out infinite;
+        }
+
+        /* อนิเมชั่นตัวเลขลอยขึ้นเวลาเก็บเกี่ยว/ขาย */
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(0.9); }
+            100% { opacity: 0; transform: translateY(-55px) scale(1.15); }
+        }
+        .floating-text {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            font-weight: 800;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.25);
+            animation: floatUp 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* สไตล์ปุ่มเกมแบบมีมิติ */
+        .btn-game {
+            transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+        }
+        .btn-game:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+        }
+        .btn-game:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+        }
+        .btn-game:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* แปลงดินปลูกกล้วย */
+        .farm-plot {
+            background: radial-gradient(circle at 50% 65%, #92400E 0%, #78350F 65%, #451A03 100%);
+            border: 4px solid #A16207;
+            box-shadow: inset 0 6px 12px rgba(0,0,0,0.45), 0 6px 14px rgba(20, 83, 45, 0.18);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .farm-plot:hover {
+            transform: translateY(-3px);
+            border-color: #FACC15;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FEF9C3;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #22C55E;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #16A34A;
+        }
+    </style>
+</head>
+<body class="relative">
+
+    <!-- ==================== พื้นหลังต้นกล้วย SVG ตกแต่งฉาก ==================== -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-85">
+        <!-- ดวงอาทิตย์ -->
+        <div class="absolute -top-12 right-10 w-44 h-44 rounded-full bg-yellow-300/60 blur-xl"></div>
+        <!-- ต้นกล้วยซ้ายล่าง -->
+        <svg class="absolute -bottom-6 -left-10 w-64 h-80 md:w-80 md:h-96 sway-slow" viewBox="0 0 240 300" fill="none">
+            <path d="M105 300 C102 220, 108 160, 115 110 L132 110 C138 160, 144 220, 140 300 Z" fill="#65A30D"/>
+            <path d="M115 300 C115 220, 120 160, 122 110 L127 110 C130 160, 132 220, 130 300 Z" fill="#84CC16"/>
+            <!-- ใบกล้วยซ้าย -->
+            <path d="M118 120 C70 95, 20 115, 5 155 C45 145, 85 140, 118 130 Z" fill="#16A34A"/>
+            <path d="M116 112 C60 65, 15 65, 0 95 C45 92, 85 102, 116 118 Z" fill="#22C55E"/>
+            <!-- ใบกล้วยขวา -->
+            <path d="M128 118 C175 85, 225 100, 240 140 C200 132, 160 130, 128 126 Z" fill="#15803D"/>
+            <path d="M126 110 C175 55, 220 55, 238 85 C195 85, 155 98, 126 116 Z" fill="#4ADE80"/>
+            <!-- ยอดใบกลาง -->
+            <path d="M122 115 C115 65, 118 25, 126 5 C134 25, 135 65, 126 115 Z" fill="#86EFAC"/>
+            <!-- เครือกล้วย -->
+            <path d="M134 128 Q152 140 148 165" stroke="#4D7C0F" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="148" cy="148" rx="14" ry="8" fill="#FACC15" transform="rotate(-15 148 148)"/>
+            <ellipse cx="149" cy="158" rx="13" ry="7" fill="#EAB308" transform="rotate(-10 149 158)"/>
+            <path d="M144 166 L153 166 L148 182 Z" fill="#9F1239"/>
+        </svg>
+
+        <!-- ต้นกล้วยขวาล่าง -->
+        <svg class="absolute -bottom-6 -right-10 w-64 h-80 md:w-80 md:h-96 sway-slow" style="animation-delay: -2s;" viewBox="0 0 240 300" fill="none">
+            <path d="M105 300 C102 220, 108 160, 115 110 L132 110 C138 160, 144 220, 140 300 Z" fill="#4D7C0F"/>
+            <path d="M118 120 C70 95, 20 115, 5 155 C45 145, 85 140, 118 130 Z" fill="#15803D"/>
+            <path d="M116 112 C60 65, 15 65, 0 95 C45 92, 85 102, 116 118 Z" fill="#4ADE80"/>
+            <path d="M128 118 C175 85, 225 100, 240 140 C200 132, 160 130, 128 126 Z" fill="#16A34A"/>
+            <path d="M126 110 C175 55, 220 55, 238 85 C195 85, 155 98, 126 116 Z" fill="#22C55E"/>
+            <path d="M122 115 C115 65, 118 25, 126 5 C134 25, 135 65, 126 115 Z" fill="#86EFAC"/>
+        </svg>
+    </div>
+
+    <!-- ==================== โลโก้มุมซ้ายบนตลอดเวลา (และจุดคลิกลับ 5 ครั้งใน 2 วินาที) ==================== -->
+    <header class="sticky top-0 z-40 px-3 py-2.5 sm:px-6 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+        <!-- โลโก้เกม (กดคลิกรัวๆ 5 ครั้งใน 2 วินาที เพื่อเปิดหน้าต่างตั้งค่า Turso DB) -->
+        <div id="secret-logo-trigger"
+             title="สวนกล้วยของอะตอม"
+             class="pointer-events-auto cursor-pointer flex items-center gap-2.5 bg-gradient-to-r from-yellow-300 via-yellow-400 to-amber-400 border-4 border-green-700 rounded-2xl px-3.5 py-2 shadow-lg hover:scale-[1.02] active:scale-95 transition-transform">
+            <!-- ไอคอน SVG กล้วย + ใบตอง -->
+            <div class="w-10 h-10 sm:w-11 sm:h-11 bg-green-700 rounded-xl flex items-center justify-center shadow-inner shrink-0">
+                <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none">
+                    <!-- ใบตองด้านหลัง -->
+                    <path d="M14 48 C8 30, 18 12, 36 8 C34 24, 26 38, 14 48 Z" fill="#4ADE80"/>
+                    <path d="M22 52 C24 32, 38 16, 56 16 C48 32, 36 44, 22 52 Z" fill="#22C55E"/>
+                    <!-- ผลกล้วยหอมสีเหลือง -->
+                    <path d="M18 44 C26 52, 44 50, 50 32 C52 27, 49 24, 46 26 C41 38, 29 41, 20 38 C17 37, 15 41, 18 44 Z" fill="#FEF08A" stroke="#CA8A04" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M47 25 L51 21" stroke="#78350F" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-base sm:text-xl font-extrabold text-green-950 leading-tight tracking-tight drop-shadow-sm">
+                    สวนกล้วยของอะตอม
+                </h1>
+                <p class="text-[11px] sm:text-xs font-semibold text-green-800 leading-none">
+                    Atom's Banana Garden
+                </p>
+            </div>
+        </div>
+
+        <!-- แถบข้อมูลผู้เล่นเมื่อเข้าสู่ระบบแล้ว -->
+        <div id="top-player-bar" class="hidden pointer-events-auto flex flex-wrap items-center gap-2 sm:gap-3 bg-white/90 backdrop-blur-md border-2 border-green-600 rounded-2xl px-3 py-1.5 shadow-md">
+            <!-- รูปโปรไฟล์ตัวละครชาย/หญิง -->
+            <div class="flex items-center gap-2 pr-2 border-r border-green-200">
+                <div id="header-avatar" class="w-10 h-10 rounded-full bg-yellow-100 border-2 border-green-600 overflow-hidden flex items-center justify-center shrink-0"></div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span id="header-username" class="font-bold text-sm text-green-950">อะตอม</span>
+                        <span id="header-level-badge" class="bg-green-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">Lv.1</span>
+                    </div>
+                    <!-- หลอด EXP -->
+                    <div class="w-24 sm:w-28 h-2 bg-gray-200 rounded-full overflow-hidden mt-1" title="ค่าประสบการณ์ (EXP)">
+                        <div id="header-exp-bar" class="h-full bg-gradient-to-r from-yellow-400 to-green-500 transition-all duration-300" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- เงินเหรียญ -->
+            <div class="flex items-center gap-1.5 bg-yellow-100 border border-yellow-400 px-3 py-1 rounded-xl">
+                <span class="text-lg">🪙</span>
+                <span id="header-coins" class="font-extrabold text-amber-800 text-sm sm:text-base">0</span>
+            </div>
+
+            <!-- โบนัสราคาขายตามเลเวล -->
+            <div class="hidden md:flex items-center gap-1 bg-green-100 border border-green-400 px-2.5 py-1 rounded-xl text-xs font-bold text-green-800" title="โบนัสราคาขายตามเลเวลของคุณ">
+                <span>📈 โบนัสราคา:</span>
+                <span id="header-price-bonus">+0%</span>
+            </div>
+
+            <!-- ปุ่มเปิด/ปิดเสียง & ออกจากระบบ -->
+            <div class="flex items-center gap-1.5">
+                <button id="btn-toggle-sound" onclick="toggleSound()" title="เปิด/ปิดเสียง" class="p-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-sm font-bold transition">
+                    🔊
+                </button>
+                <button onclick="logoutGame()" title="ออกจากระบบ" class="px-2.5 py-1.5 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 border border-red-300 text-xs font-bold transition">
+                    ออก
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== หน้าต่างเข้าเกม (AUTH SCREEN: เข้าสู่ระบบ / สร้างบัญชี) ==================== -->
+    <main id="auth-screen" class="relative z-10 max-w-4xl mx-auto px-4 pt-4 pb-16 flex flex-col items-center justify-center min-h-[82vh]">
+        <div class="w-full bg-white/95 backdrop-blur-md border-4 border-green-600 rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
+            
+            <!-- ฝั่งซ้าย: ภาพแนะนำเกมและตัวละครชาวสวน -->
+            <div class="md:col-span-5 bg-gradient-to-b from-yellow-300 via-yellow-200 to-green-200 p-6 flex flex-col items-center justify-between text-center border-b-4 md:border-b-0 md:border-r-4 border-green-600">
+                <div>
+                    <span class="inline-block bg-green-700 text-yellow-300 text-xs font-bold px-3 py-1 rounded-full mb-2 shadow">
+                        🍌 เกมจำลองทำสวน & แปรรูปกล้วย
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-green-950 leading-snug">
+                        ยินดีต้อนรับสู่<br><span class="text-amber-700">สวนกล้วยของอะตอม</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-green-900 mt-2">
+                        รับเมล็ดกล้วยฟรี ปลูกดูแลจนออกเครือ เก็บเกี่ยวขายสด หรือซื้อเครื่องมือแปรรูปสร้างรายได้มหาศาล!
+                    </p>
+                </div>
+
+                <!-- ตัวอย่างตัวละครชาวสวน (เปลี่ยนตามเพศที่เลือกในแท็บสร้างบัญชี) -->
+                <div class="my-4 relative">
+                    <div class="w-40 h-40 rounded-full bg-white/80 border-4 border-green-600 shadow-inner flex items-center justify-center overflow-hidden mx-auto">
+                        <div id="auth-character-preview" class="w-36 h-36"></div>
+                    </div>
+                    <div id="auth-character-label" class="mt-2 inline-block bg-green-700 text-white text-xs font-bold px-3 py-1 rounded-full shadow">
+                        ชาวสวนหนุ่ม (เพศชาย)
+                    </div>
+                </div>
+
+                <div class="w-full bg-white/75 rounded-2xl p-3 text-left text-xs text-green-900 space-y-1 border border-green-400">
+                    <div class="font-bold text-green-800">✨ ไฮไลต์ความสนุก:</div>
+                    <div>🌱 ปลดล็อกพันธุ์กล้วย 7 ชนิดตามเลเวล</div>
+                    <div>🏭 โรงแปรรูปกล้วย 7 เมนูยอดฮิต</div>
+                    <div>💰 ยิ่งเลเวลสูง ยิ่งขายได้ราคาแพงขึ้น!</div>
+                </div>
+            </div>
+
+            <!-- ฝั่งขวา: ฟอร์มเข้าสู่ระบบ / สร้างบัญชี -->
+            <div class="md:col-span-7 p-6 sm:p-8 flex flex-col justify-center">
+                <!-- แท็บสลับ เข้าสู่ระบบ / สร้างบัญชี -->
+                <div class="grid grid-cols-2 gap-2 bg-green-100 p-1.5 rounded-2xl border-2 border-green-300 mb-6">
+                    <button id="tab-login-btn" onclick="switchAuthTab('login')"
+                            class="py-2.5 rounded-xl font-bold text-sm sm:text-base transition bg-green-600 text-white shadow">
+                        🔑 เข้าสู่ระบบ
+                    </button>
+                    <button id="tab-register-btn" onclick="switchAuthTab('register')"
+                            class="py-2.5 rounded-xl font-bold text-sm sm:text-base transition text-green-800 hover:bg-green-200">
+                        📝 สร้างบัญชีใหม่
+                    </button>
+                </div>
+
+                <!-- ฟอร์มเข้าสู่ระบบ -->
+                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-bold text-green-900 mb-1">ชื่อผู้ใช้ (Username)</label>
+                        <input type="text" id="login-username" required placeholder="กรอกชื่อผู้ใช้ของคุณ..."
+                               class="w-full px-4 py-3 rounded-xl border-2 border-green-300 focus:border-green-600 focus:outline-none bg-yellow-50/50 text-base">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-green-900 mb-1">รหัสผ่าน (Password)</label>
+                        <input type="password" id="login-password" required placeholder="กรอกรหัสผ่าน..."
+                               class="w-full px-4 py-3 rounded-xl border-2 border-green-300 focus:border-green-600 focus:outline-none bg-yellow-50/50 text-base">
+                    </div>
+
+                    <div id="login-error" class="hidden text-sm font-semibold text-red-600 bg-red-50 border border-red-300 rounded-xl px-3 py-2"></div>
+
+                    <button type="submit" id="btn-submit-login"
+                            class="w-full btn-game bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-green-950 font-extrabold text-lg py-3.5 rounded-2xl border-2 border-green-700 mt-2">
+                        🚜 เข้าสู่สวนกล้วยของฉัน!
+                    </button>
+                </form>
+
+                <!-- ฟอร์มสร้างบัญชี -->
+                <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-4">
+                    <div>
+                        <label class="block text-sm font-bold text-green-900 mb-1">ตั้งชื่อผู้ใช้ (Username)</label>
+                        <input type="text" id="reg-username" required minlength="2" maxlength="20" placeholder="เช่น AtomFarmer"
+                               class="w-full px-4 py-2.5 rounded-xl border-2 border-green-300 focus:border-green-600 focus:outline-none bg-yellow-50/50 text-base">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-green-900 mb-1">ตั้งรหัสผ่าน (Password)</label>
+                        <input type="password" id="reg-password" required minlength="3" placeholder="ตั้งรหัสผ่านอย่างน้อย 3 ตัวอักษร"
+                               class="w-full px-4 py-2.5 rounded-xl border-2 border-green-300 focus:border-green-600 focus:outline-none bg-yellow-50/50 text-base">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-green-900 mb-1.5">เลือกเพศตัวละครชาวสวน</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="reg-gender" value="male" checked onchange="updateAuthAvatarPreview('male')" class="peer sr-only">
+                                <div class="p-3 rounded-2xl border-2 border-gray-300 peer-checked:border-green-600 peer-checked:bg-green-50 flex items-center justify-center gap-2 font-bold text-green-950 transition">
+                                    <span class="text-2xl">👦</span>
+                                    <span>เพศชาย</span>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="reg-gender" value="female" onchange="updateAuthAvatarPreview('female')" class="peer sr-only">
+                                <div class="p-3 rounded-2xl border-2 border-gray-300 peer-checked:border-pink-500 peer-checked:bg-pink-50 flex items-center justify-center gap-2 font-bold text-pink-950 transition">
+                                    <span class="text-2xl">👧</span>
+                                    <span>เพศหญิง</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="reg-error" class="hidden text-sm font-semibold text-red-600 bg-red-50 border border-red-300 rounded-xl px-3 py-2"></div>
+
+                    <button type="submit" id="btn-submit-register"
+                            class="w-full btn-game bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500 text-white font-extrabold text-lg py-3.5 rounded-2xl border-2 border-green-800 mt-1">
+                        🌱 สร้างบัญชีและเริ่มปลูกกล้วย!
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== หน้าเล่นเกมหลัก (MAIN GAME SCREEN) ==================== -->
+    <main id="game-screen" class="hidden relative z-10 max-w-6xl mx-auto px-3 sm:px-6 pt-2 pb-20 space-y-5">
+        
+        <!-- แถบควบคุมด่วน: รับเมล็ดกล้วยฟรี & เลือกเมล็ดพันธุ์ที่จะปลูก -->
+        <section class="bg-white/90 backdrop-blur-md border-3 border-green-600 rounded-3xl p-4 shadow-lg flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+            
+            <!-- ปุ่มรับเมล็ดกล้วยฟรี -->
+            <div class="flex items-center gap-3 bg-gradient-to-r from-yellow-100 to-amber-100 border-2 border-amber-400 rounded-2xl p-3">
+                <div class="text-3xl sm:text-4xl">🎁</div>
+                <div class="flex-1">
+                    <div class="font-extrabold text-amber-950 text-sm sm:text-base">จุดแจกเมล็ดพันธุ์ฟรี!</div>
+                    <div class="text-xs text-amber-800">รับเมล็ดกล้วยน้ำว้าฟรี +2 เมล็ด</div>
+                </div>
+                <button id="btn-free-seed" onclick="claimFreeSeed()"
+                        class="btn-game bg-yellow-400 hover:bg-yellow-300 text-green-950 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl border-2 border-green-700 whitespace-nowrap">
+                    🌱 รับเมล็ดฟรี
+                </button>
+            </div>
+
+            <!-- แถบเลือกเมล็ดพันธุ์สำหรับปลูกในแปลง -->
+            <div class="flex-1 bg-green-50/90 border-2 border-green-300 rounded-2xl p-3">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs sm:text-sm font-extrabold text-green-900">🌱 เลือกเมล็ดพันธุ์ในกระเป๋า (คลิกเลือกแล้วกดปลูกลงแปลง):</span>
+                    <span id="selected-seed-label" class="text-xs font-bold text-green-700 bg-green-200 px-2.5 py-0.5 rounded-full">กำลังเลือก: กล้วยน้ำว้า</span>
+                </div>
+                <div id="seed-selector-list" class="flex flex-wrap gap-2">
+                    <!-- เติมรายการเมล็ดพันธุ์ที่มีด้วย JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- แถบเมนูหลัก 3 โซน: แปลงปลูก / ตลาดขายกล้วย & ร้านเมล็ด / โรงแปรรูปกล้วย -->
+        <nav class="grid grid-cols-3 gap-2 sm:gap-3 bg-green-800/90 p-2 rounded-2xl shadow-lg border-2 border-green-950">
+            <button id="nav-farm" onclick="switchGameTab('farm')"
+                    class="py-2.5 sm:py-3 px-2 rounded-xl font-extrabold text-xs sm:text-base flex items-center justify-center gap-1.5 transition bg-yellow-400 text-green-950 shadow">
+                <span>🌴</span>
+                <span>แปลงปลูกกล้วย</span>
+            </button>
+            <button id="nav-market" onclick="switchGameTab('market')"
+                    class="py-2.5 sm:py-3 px-2 rounded-xl font-extrabold text-xs sm:text-base flex items-center justify-center gap-1.5 transition text-yellow-100 hover:bg-green-700">
+                <span>🏪</span>
+                <span>ตลาด & เมล็ดพันธุ์</span>
+                <span id="badge-banana-count" class="bg-yellow-400 text-green-950 text-xs font-black px-2 py-0.5 rounded-full">0</span>
+            </button>
+            <button id="nav-factory" onclick="switchGameTab('factory')"
+                    class="py-2.5 sm:py-3 px-2 rounded-xl font-extrabold text-xs sm:text-base flex items-center justify-center gap-1.5 transition text-yellow-100 hover:bg-green-700">
+                <span>🏭</span>
+                <span>โรงแปรรูปกล้วย</span>
+            </button>
+        </nav>
+
+        <!-- ==================== โซนที่ 1: แปลงปลูกกล้วย (8 แปลง) ==================== -->
+        <section id="view-farm" class="space-y-4">
+            <div class="bg-white/90 backdrop-blur-md border-3 border-green-600 rounded-3xl p-4 sm:p-6 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-green-950 flex items-center gap-2">
+                            <span>🌾 แปลงปลูกกล้วยของฉัน</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-green-800">คลิกแปลงว่างเพื่อปลูกกล้วย • กดปุ่มรดน้ำเพื่อเร่งโต • คลิกต้นที่ออกผลสีเหลืองเพื่อเก็บเกี่ยว!</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="waterAllPlots()" class="btn-game bg-sky-400 hover:bg-sky-300 text-sky-950 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl border-2 border-sky-700">
+                            💧 รดน้ำทุกแปลง (-2 วิ)
+                        </button>
+                        <button onclick="harvestAllPlots()" class="btn-game bg-yellow-400 hover:bg-yellow-300 text-green-950 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl border-2 border-green-700">
+                            🧺 เก็บเกี่ยวทั้งหมด
+                        </button>
+                    </div>
+                </div>
+
+                <!-- กริดแปลงปลูก 8 แปลง -->
+                <div id="farm-plots-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5">
+                    <!-- สร้างแปลงปลูกผ่าน JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== โซนที่ 2: ตลาดขายกล้วยสด & ร้านค้าเมล็ดพันธุ์ ==================== -->
+        <section id="view-market" class="hidden space-y-6">
+            
+            <!-- คลังผลกล้วยสดพร้อมขาย -->
+            <div class="bg-white/95 backdrop-blur-md border-3 border-amber-500 rounded-3xl p-4 sm:p-6 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-amber-950">🍌 คลังผลกล้วยสด & ตลาดรับซื้อ</h2>
+                        <p class="text-xs sm:text-sm text-amber-800">ขายผลกล้วยสดเพื่อรับเงินและ EXP ทันที (ยิ่งเลเวลสูง ยิ่งขายได้ราคาแพงขึ้น!)</p>
+                    </div>
+                    <button onclick="sellAllFreshBananas()" class="btn-game bg-gradient-to-r from-yellow-400 to-amber-500 text-green-950 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl border-2 border-amber-700">
+                        💰 ขายกล้วยสดทั้งหมด
+                    </button>
+                </div>
+
+                <div id="fresh-banana-inventory" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                    <!-- เติมรายการกล้วยแต่ละสายพันธุ์ -->
+                </div>
+            </div>
+
+            <!-- ร้านค้าเมล็ดพันธุ์กล้วย (ปลดล็อกตามเลเวล) -->
+            <div class="bg-white/95 backdrop-blur-md border-3 border-green-600 rounded-3xl p-4 sm:p-6 shadow-xl">
+                <div class="mb-4">
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-green-950">🌱 ร้านขายเมล็ดพันธุ์กล้วย (ปลดล็อกตามเลเวล)</h2>
+                    <p class="text-xs sm:text-sm text-green-800">อัพเลเวลเพื่อปลดล็อกสายพันธุ์กล้วยหายากที่ให้ราคาขายสูงขึ้นหลายเท่า!</p>
+                </div>
+
+                <div id="seed-shop-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                    <!-- เติมรายการเมล็ดพันธุ์ -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== โซนที่ 3: โรงแปรรูปกล้วย (7 เครื่องมือ & 7 เมนูแปรรูป) ==================== -->
+        <section id="view-factory" class="hidden space-y-5">
+            <div class="bg-white/95 backdrop-blur-md border-3 border-green-600 rounded-3xl p-4 sm:p-6 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b-2 border-green-100">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-green-950">🏭 โรงแปรรูปผลิตภัณฑ์กล้วยของอะตอม</h2>
+                        <p class="text-xs sm:text-sm text-green-800">นำเงินมาปลดล็อกเครื่องมือแปรรูป แล้วใช้ผลกล้วยที่มีในคลังแปรรูปเป็นสินค้าสุดพรีเมียม!</p>
+                    </div>
+                    <div class="bg-yellow-100 border-2 border-yellow-400 rounded-2xl px-4 py-2 text-right">
+                        <div class="text-xs font-bold text-amber-800">🍌 กล้วยสดรวมในคลังทั้งหมด</div>
+                        <div id="factory-total-bananas" class="text-xl font-black text-green-900">0 หวี</div>
+                    </div>
+                </div>
+
+                <!-- รายการเครื่องมือแปรรูปทั้ง 7 ชนิด -->
+                <div id="processing-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- เติมการ์ดเครื่องมือแปรรูป 7 ชนิดด้วย JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MODAL ลับ: ตั้งค่าฐานข้อมูล TURSO (เปิดเมื่อคลิกโลโก้ 5 ครั้งใน 2 วินาที) ==================== -->
+    <div id="secret-turso-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 text-white border-2 border-emerald-400 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🔐</span>
+                    <div>
+                        <h3 class="font-extrabold text-lg text-emerald-400">เชื่อมต่อฐานข้อมูล Turso</h3>
+                        <p class="text-xs text-slate-400">Secret Database Configuration</p>
+                    </div>
+                </div>
+                <button onclick="closeTursoModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">✕</button>
+            </div>
+
+            <div class="space-y-3 text-sm">
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">Turso Database URL</label>
+                    <input type="text" id="turso-url-input" placeholder="libsql://your-db-name.turso.io"
+                           class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-600 focus:border-emerald-400 focus:outline-none text-white text-xs sm:text-sm font-mono">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">Turso Auth Token</label>
+                    <input type="password" id="turso-token-input" placeholder="eyJhbGciOiJFZERTQSIsInR5cCI6..."
+                           class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-600 focus:border-emerald-400 focus:outline-none text-white text-xs sm:text-sm font-mono">
+                </div>
+
+                <!-- สถานะการเชื่อมต่อ -->
+                <div id="turso-status-box" class="bg-slate-800/90 border border-slate-700 rounded-xl p-3 text-xs text-slate-300">
+                    สถานะ: <span id="turso-status-text" class="font-bold text-yellow-400">ยังไม่ได้เชื่อมต่อ (ใช้งานโหมด Local Storage)</span>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-2">
+                <button onclick="saveAndTestTurso()" id="btn-save-turso"
+                        class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 px-4 rounded-xl transition text-sm">
+                    💾 บันทึก & เชื่อมต่อ
+                </button>
+                <button onclick="syncCurrentUserToTurso(true)"
+                        class="bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 px-3 rounded-xl transition text-sm" title="ซิงค์ข้อมูลปัจจุบันทันที">
+                    🔄 ซิงค์
+                </button>
+                <button onclick="disconnectTurso()"
+                        class="bg-rose-600/80 hover:bg-rose-600 text-white font-bold py-2.5 px-3 rounded-xl transition text-sm" title="ล้างการเชื่อมต่อ">
+                    🗑️ ล้างค่า
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL เลือกกล้วยที่จะใช้แปรรูป (กรณีมีหลายสายพันธุ์) ==================== -->
+    <div id="process-select-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white border-4 border-green-600 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b-2 border-green-100 pb-3">
+                <h3 id="process-modal-title" class="font-extrabold text-lg text-green-950">เลือกกล้วยเข้าเครื่องแปรรูป</h3>
+                <button onclick="closeProcessModal()" class="text-gray-400 hover:text-gray-700 font-bold text-xl">✕</button>
+            </div>
+            <p id="process-modal-desc" class="text-sm text-green-800"></p>
+            <div id="process-modal-options" class="space-y-2 max-h-64 overflow-y-auto">
+                <!-- ตัวเลือกกล้วยในคลัง -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        /* =====================================================================
+           1. ข้อมูลพื้นฐานของเกม (พันธุ์กล้วย 7 ชนิด & เมนูแปรรูป 7 ชนิด)
+        ===================================================================== */
+        const BANANA_TYPES = [
+            {
+                id: 'namwa',
+                name: 'กล้วยน้ำว้า',
+                unlockLevel: 1,
+                seedPrice: 10,
+                growTime: 8, // วินาที
+                baseSellPrice: 25,
+                exp: 12,
+                color: '#FACC15',
+                desc: 'กล้วยยอดนิยม ปลูกง่าย โตไว เหมาะสำหรับมือใหม่'
+            },
+            {
+                id: 'khai',
+                name: 'กล้วยไข่',
+                unlockLevel: 2,
+                seedPrice: 22,
+                growTime: 10,
+                baseSellPrice: 45,
+                exp: 22,
+                color: '#FDE047',
+                desc: 'ลูกเล็กน่ารัก เปลือกบาง หวานหอมกำลังดี'
+            },
+            {
+                id: 'homthong',
+                name: 'กล้วยหอมทอง',
+                unlockLevel: 3,
+                seedPrice: 40,
+                growTime: 12,
+                baseSellPrice: 75,
+                exp: 35,
+                color: '#EAB308',
+                desc: 'ผลใหญ่สีเหลืองทอง กลิ่นหอมฟุ้ง เป็นที่ต้องการของตลาด'
+            },
+            {
+                id: 'lepmuenang',
+                name: 'กล้วยเล็บมือนาง',
+                unlockLevel: 4,
+                seedPrice: 65,
+                growTime: 14,
+                baseSellPrice: 115,
+                exp: 52,
+                color: '#FEF08A',
+                desc: 'ผลเรียวยาวปลายแหลม หวานละมุนลิ้น'
+            },
+            {
+                id: 'hakmuk',
+                name: 'กล้วยหักมุก',
+                unlockLevel: 5,
+                seedPrice: 95,
+                growTime: 15,
+                baseSellPrice: 165,
+                exp: 75,
+                color: '#D97706',
+                desc: 'ผลใหญ่เหลี่ยมชัด นำไปปิ้งหรือแปรรูปอร่อยสุดๆ'
+            },
+            {
+                id: 'nak',
+                name: 'กล้วยนาก',
+                unlockLevel: 6,
+                seedPrice: 140,
+                growTime: 17,
+                baseSellPrice: 230,
+                exp: 105,
+                color: '#DC2626',
+                desc: 'เปลือกสีแดงอมม่วงหายาก รสชาติหวานหอมเป็นเอกลักษณ์'
+            },
+            {
+                id: 'emperor',
+                name: 'กล้วยหอมทองจักรพรรดิ',
+                unlockLevel: 7,
+                seedPrice: 200,
+                growTime: 18,
+                baseSellPrice: 320,
+                exp: 150,
+                color: '#F59E0B',
+                desc: 'สุดยอดราชาแห่งกล้วย เครือใหญ่สีทองอร่าม ราคาสูงลิ่ว!'
+            }
+        ];
+
+        const PROCESSING_ITEMS = [
+            {
+                id: 'chips',
+                name: 'กล้วยฉาบกรอบแก้ว',
+                toolName: 'เครื่องสไลซ์และทอดกรอบ',
+                toolCost: 120,
+                bananaRequired: 2,
+                baseSellPrice: 85,
+                exp: 30,
+                icon: '🍘',
+                desc: 'สไลซ์บางเฉียบ ทอดกรอบเคลือบคาราเมลหอมหวาน'
+            },
+            {
+                id: 'fried',
+                name: 'กล้วยทอดสูตรโบราณ',
+                toolName: 'กระทะทองเหลืองทอดกล้วย',
+                toolCost: 300,
+                bananaRequired: 3,
+                baseSellPrice: 150,
+                exp: 55,
+                icon: '🍤',
+                desc: 'ชุบแป้งงาขาวทอดร้อนๆ กรอบนอกนุ่มใน ขายดีสุดๆ'
+            },
+            {
+                id: 'buadchee',
+                name: 'กล้วยบวชชีน้ำกะทิสด',
+                toolName: 'หม้อต้มกะทิหอมหวาน',
+                toolCost: 650,
+                bananaRequired: 4,
+                baseSellPrice: 240,
+                exp: 90,
+                icon: '🥣',
+                desc: 'ต้มในกะทิคั้นสด หวานมันเค็มกลมกล่อม'
+            },
+            {
+                id: 'sundried',
+                name: 'กล้วยตากพลังงานแสงอาทิตย์',
+                toolName: 'โดมอบพลังงานแสงอาทิตย์',
+                toolCost: 1200,
+                bananaRequired: 6,
+                baseSellPrice: 420,
+                exp: 150,
+                icon: '☀️',
+                desc: 'อบแห้งสะอาด หนึบหนับ หวานฉ่ำน้ำผึ้งธรรมชาติ'
+            },
+            {
+                id: 'stirred',
+                name: 'กล้วยกวนโบราณ',
+                toolName: 'กระทะกวนอัตโนมัติ',
+                toolCost: 2200,
+                bananaRequired: 8,
+                baseSellPrice: 680,
+                exp: 240,
+                icon: '🍬',
+                desc: 'กวนจนเหนียวนุ่ม หอมกลิ่นกะทิและน้ำตาลโตนด'
+            },
+            {
+                id: 'cake',
+                name: 'เค้กกล้วยหอมพรีเมียม',
+                toolName: 'เตาอบเบเกอรี่พรีเมียม',
+                toolCost: 4000,
+                bananaRequired: 10,
+                baseSellPrice: 1050,
+                exp: 380,
+                icon: '🧁',
+                desc: 'เค้กเนื้อนุ่มฟู หอมกลิ่นกล้วยหอมแท้ๆ ระดับเบเกอรี่ดัง'
+            },
+            {
+                id: 'milk',
+                name: 'นมกล้วยหอมพาสเจอร์ไรส์',
+                toolName: 'เครื่องปั่นและพาสเจอร์ไรส์',
+                toolCost: 7000,
+                bananaRequired: 12,
+                baseSellPrice: 1650,
+                exp: 600,
+                icon: '🥛',
+                desc: 'นมสดแท้ปั่นรวมกับกล้วยหอม หวานละมุน ดื่มได้ทุกวัย'
+            }
+        ];
+
+        /* =====================================================================
+           2. สถานะของเกม (STATE) & การจัดการข้อมูล
+        ===================================================================== */
+        let currentUser = null; // เก็บข้อมูลผู้เล่นที่กำลังล็อกอิน
+        let selectedSeedId = 'namwa';
+        let activeGameTab = 'farm';
+        let soundEnabled = true;
+        let freeSeedCooldownUntil = 0;
+        let gameLoopInterval = null;
+        let autoSaveCounter = 0;
+
+        // ค่าเริ่มต้นของข้อมูลผู้เล่นใหม่
+        function createDefaultGameState(username, password, gender) {
+            return {
+                username,
+                password,
+                gender, // 'male' | 'female'
+                coins: 50,
+                level: 1,
+                exp: 0,
+                seeds: {
+                    namwa: 3 // เริ่มต้นแถมเมล็ดกล้วยน้ำว้า 3 เมล็ด
+                },
+                bananas: {
+                    namwa: 0
+                },
+                unlockedTools: [], // เก็บ id ของเครื่องมือแปรรูปที่ซื้อแล้ว
+                processedGoods: {}, // เก็บจำนวนสินค้าที่แปรรูปแล้ว
+                plots: Array.from({ length: 8 }, (_, idx) => ({
+                    id: idx,
+                    bananaId: null,
+                    plantedAt: null,
+                    duration: 0,
+                    watered: false
+                })),
+                updatedAt: Date.now()
+            };
+        }
+
+        // คำนวณ EXP ที่ต้องใช้สำหรับเลเวลถัดไป
+        function getRequiredExp(level) {
+            return Math.floor(80 * Math.pow(1.38, level - 1));
+        }
+
+        // คำนวณตัวคูณราคาขายตามเลเวล (เลเวล 1 = 1.0x, เลเวล 2 = 1.12x, เพิ่มขึ้นเลเวลละ 12%)
+        function getLevelPriceMultiplier(level) {
+            return 1 + (level - 1) * 0.12;
+        }
+
+        function calculateSellPrice(basePrice, level) {
+            return Math.round(basePrice * getLevelPriceMultiplier(level));
+        }
+
+        /* =====================================================================
+           3. ระบบเสียงประกอบเบาๆ ด้วย Tone.js (สังเคราะห์เสียงเอง ไม่ใช้ URL ภายนอก)
+        ===================================================================== */
+        let synth = null;
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.01, decay: 0.15, sustain: 0.05, release: 0.2 }
+                    }).toDestination();
+                    synth.volume.value = -12;
+                }
+                const now = Tone.now();
+                if (type === 'plant') {
+                    synth.triggerAttackRelease(['C4', 'E4'], '16n', now);
+                } else if (type === 'water') {
+                    synth.triggerAttackRelease(['G4', 'B4', 'D5'], '16n', now);
+                } else if (type === 'harvest') {
+                    synth.triggerAttackRelease(['E5', 'G5', 'C6'], '16n', now);
+                } else if (type === 'coin') {
+                    synth.triggerAttackRelease(['B5', 'E6'], '16n', now);
+                } else if (type === 'levelup') {
+                    synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n', now);
+                } else if (type === 'click') {
+                    synth.triggerAttackRelease('A4', '32n', now);
+                }
+            } catch (e) {
+                // ข้ามหากบราวเซอร์บล็อกเสียงก่อนการโต้ตอบ
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('btn-toggle-sound').textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playSound('click');
+        }
+
+        /* =====================================================================
+           4. ระบบเชื่อมต่อฐานข้อมูล TURSO (ซ่อนลับ: คลิกโลโก้ 5 ครั้งใน 2 วินาที)
+        ===================================================================== */
+        let logoClickTimestamps = [];
+        const TURSO_CONFIG_KEY = 'atom_banana_turso_cfg';
+
+        function getTursoConfig() {
+            try {
+                const raw = localStorage.getItem(TURSO_CONFIG_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch {
+                return null;
+            }
+        }
+
+        // แปลง libsql:// เป็น https://.../v2/pipeline
+        function normalizeTursoHttpUrl(rawUrl) {
+            let url = rawUrl.trim();
+            if (url.startsWith('libsql://')) {
+                url = url.replace('libsql://', 'https://');
+            }
+            url = url.replace(/\/+$/, '');
+            if (!url.endsWith('/v2/pipeline')) {
+                url += '/v2/pipeline';
+            }
+            return url;
+        }
+
+        // ตรวจจับการกดคลิกโลโก้มุมซ้ายบนรัวๆ 5 ครั้งใน 2 วินาที
+        document.getElementById('secret-logo-trigger').addEventListener('click', () => {
+            const now = Date.now();
+            logoClickTimestamps.push(now);
+            // เก็บเฉพาะการคลิกที่เกิดขึ้นภายใน 2000 มิลลิวินาทีล่าสุด
+            logoClickTimestamps = logoClickTimestamps.filter(t => now - t <= 2000);
+
+            if (logoClickTimestamps.length >= 5) {
+                logoClickTimestamps = [];
+                openTursoModal();
+            }
+        });
+
+        function openTursoModal() {
+            playSound('click');
+            const cfg = getTursoConfig();
+            const urlInput = document.getElementById('turso-url-input');
+            const tokenInput = document.getElementById('turso-token-input');
+            const statusText = document.getElementById('turso-status-text');
+
+            if (cfg && cfg.rawUrl) {
+                urlInput.value = cfg.rawUrl;
+                tokenInput.value = cfg.authToken || '';
+                statusText.textContent = 'เชื่อมต่อแล้ว (' + cfg.rawUrl + ')';
+                statusText.className = 'font-bold text-emerald-400';
+            } else {
+                urlInput.value = '';
+                tokenInput.value = '';
+                statusText.textContent = 'ยังไม่ได้เชื่อมต่อ (ใช้งานโหมด Local Storage)';
+                statusText.className = 'font-bold text-yellow-400';
+            }
+            document.getElementById('secret-turso-modal').classList.remove('hidden');
+        }
+
+        function closeTursoModal() {
+            document.getElementById('secret-turso-modal').classList.add('hidden');
+        }
+
+        // ส่งคำสั่ง SQL ไปยัง Turso HTTP Pipeline API
+        async function executeTursoSQL(sql, args = [], overrideCfg = null) {
+            const cfg = overrideCfg || getTursoConfig();
+            if (!cfg || !cfg.httpUrl || !cfg.authToken) return null;
+
+            const formattedArgs = args.map(val => {
+                if (val === null || val === undefined) return { type: 'null' };
+                if (typeof val === 'number') {
+                    return Number.isInteger(val)
+                        ? { type: 'integer', value: String(val) }
+                        : { type: 'float', value: val };
+                }
+                return { type: 'text', value: String(val) };
+            });
+
+            const response = await fetch(cfg.httpUrl, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${cfg.authToken}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    requests: [
+                        {
+                            type: 'execute',
+                            stmt: {
+                                sql: sql,
+                                args: formattedArgs
+                            }
+                        },
+                        { type: 'close' }
+                    ]
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP Error ${response.status}`);
+            }
+
+            const data = await response.json();
+            const firstResult = data.results?.[0];
+            if (firstResult?.type === 'error') {
+                throw new Error(firstResult.error?.message || 'Turso SQL Error');
+            }
+            return firstResult?.response?.result || null;
+        }
+
+        // สร้างตารางผู้ใช้ใน Turso หากยังไม่มี
+        async function ensureTursoTable(overrideCfg = null) {
+            const createSql = `
+                CREATE TABLE IF NOT EXISTS atom_banana_users (
+                    username TEXT PRIMARY KEY,
+                    password TEXT NOT NULL,
+                    gender TEXT NOT NULL,
+                    game_data TEXT NOT NULL,
+                    updated_at INTEGER NOT NULL
+                )
+            `;
+            await executeTursoSQL(createSql, [], overrideCfg);
+        }
+
+        async function saveAndTestTurso() {
+            const rawUrl = document.getElementById('turso-url-input').value.trim();
+            const authToken = document.getElementById('turso-token-input').value.trim();
+            const statusText = document.getElementById('turso-status-text');
+            const btn = document.getElementById('btn-save-turso');
+
+            if (!rawUrl || !authToken) {
+                statusText.textContent = 'กรุณากรอก Database URL และ Auth Token ให้ครบ';
+                statusText.className = 'font-bold text-rose-400';
+                return;
+            }
+
+            const httpUrl = normalizeTursoHttpUrl(rawUrl);
+            const testCfg = { rawUrl, httpUrl, authToken };
+
+            btn.disabled = true;
+            btn.textContent = 'กำลังเชื่อมต่อ...';
+            statusText.textContent = 'กำลังทดสอบการเชื่อมต่อกับ Turso...';
+            statusText.className = 'font-bold text-sky-400';
+
+            try {
+                await ensureTursoTable(testCfg);
+                localStorage.setItem(TURSO_CONFIG_KEY, JSON.stringify(testCfg));
+                statusText.textContent = 'เชื่อมต่อ Turso สำเร็จ! พร้อมซิงค์ข้อมูลอัตโนมัติ';
+                statusText.className = 'font-bold text-emerald-400';
+                showToast('🔗 เชื่อมต่อฐานข้อมูล Turso สำเร็จ!', 'success');
+
+                if (currentUser) {
+                    await syncCurrentUserToTurso(false);
+                }
+            } catch (err) {
+                statusText.textContent = 'เชื่อมต่อไม่สำเร็จ: ' + err.message;
+                statusText.className = 'font-bold text-rose-400';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '💾 บันทึก & เชื่อมต่อ';
+            }
+        }
+
+        function disconnectTurso() {
+            localStorage.removeItem(TURSO_CONFIG_KEY);
+            document.getElementById('turso-url-input').value = '';
+            document.getElementById('turso-token-input').value = '';
+            const statusText = document.getElementById('turso-status-text');
+            statusText.textContent = 'ยกเลิกการเชื่อมต่อแล้ว (ใช้งานโหมด Local Storage)';
+            statusText.className = 'font-bold text-yellow-400';
+            showToast('ยกเลิกการเชื่อมต่อ Turso แล้ว', 'info');
+        }
+
+        async function syncCurrentUserToTurso(showNotify = false) {
+            if (!currentUser) return;
+            const cfg = getTursoConfig();
+            if (!cfg) {
+                if (showNotify) showToast('ยังไม่ได้ตั้งค่าฐานข้อมูล Turso', 'warning');
+                return;
+            }
+            try {
+                await ensureTursoTable();
+                const upsertSql = `
+                    INSERT INTO atom_banana_users (username, password, gender, game_data, updated_at)
+                    VALUES (?, ?, ?, ?, ?)
+                    ON CONFLICT(username) DO UPDATE SET
+                        password = excluded.password,
+                        gender = excluded.gender,
+                        game_data = excluded.game_data,
+                        updated_at = excluded.updated_at
+                `;
+                await executeTursoSQL(upsertSql, [
+                    currentUser.username,
+                    currentUser.password,
+                    currentUser.gender,
+                    JSON.stringify(currentUser),
+                    Date.now()
+                ]);
+                if (showNotify) showToast('☁️ ซิงค์ข้อมูลขึ้น Turso เรียบร้อย!', 'success');
+            } catch (e) {
+                if (showNotify) showToast('ซิงค์ข้อมูลไม่สำเร็จ: ' + e.message, 'error');
+            }
+        }
+
+        async function fetchUserFromTurso(username) {
+            const cfg = getTursoConfig();
+            if (!cfg) return null;
+            try {
+                await ensureTursoTable();
+                const res = await executeTursoSQL(
+                    'SELECT username, password, gender, game_data FROM atom_banana_users WHERE username = ?',
+                    [username]
+                );
+                if (res && res.rows && res.rows.length > 0) {
+                    const row = res.rows[0];
+                    const gameDataStr = row[3]?.value;
+                    if (gameDataStr) {
+                        return JSON.parse(gameDataStr);
+                    }
+                }
+            } catch (e) {
+                console.warn('Turso fetch fallback to localStorage:', e);
+            }
+            return null;
+        }
+
+        /* =====================================================================
+           5. ตัวละคร SVG ชาย / หญิง และต้นกล้วย 4 ระยะการเติบโต
+        ===================================================================== */
+        function getCharacterSVG(gender) {
+            if (gender === 'female') {
+                // ตัวละครชาวสวนหญิง (หมวกฟาง + ผมเปีย + ชุดเอี๊ยมสีเขียว)
+                return `
+                <svg viewBox="0 0 120 120" class="w-full h-full">
+                    <circle cx="60" cy="60" r="56" fill="#FEF9C3"/>
+                    <!-- ผมเปียซ้ายขวา -->
+                    <path d="M32 62 Q22 80 28 96" stroke="#78350F" stroke-width="9" stroke-linecap="round" fill="none"/>
+                    <path d="M88 62 Q98 80 92 96" stroke="#78350F" stroke-width="9" stroke-linecap="round" fill="none"/>
+                    <circle cx="28" cy="96" r="4" fill="#F43F5E"/>
+                    <circle cx="92" cy="96" r="4" fill="#F43F5E"/>
+                    <!-- ชุดเอี๊ยมชาวสวน -->
+                    <path d="M34 114 C36 90, 84 90, 86 114 Z" fill="#FACC15"/>
+                    <path d="M42 92 L42 114 L78 114 L78 92 Z" fill="#16A34A"/>
+                    <!-- ใบหน้า -->
+                    <circle cx="60" cy="64" r="24" fill="#FDE68A"/>
+                    <!-- ผมหน้าม้า -->
+                    <path d="M36 58 C38 40, 82 40, 84 58 C74 50, 46 50, 36 58 Z" fill="#78350F"/>
+                    <!-- ตา แก้ม ปาก -->
+                    <circle cx="51" cy="64" r="3" fill="#1E293B"/>
+                    <circle cx="69" cy="64" r="3" fill="#1E293B"/>
+                    <circle cx="45" cy="70" r="3.5" fill="#FDA4AF" opacity="0.7"/>
+                    <circle cx="75" cy="70" r="3.5" fill="#FDA4AF" opacity="0.7"/>
+                    <path d="M54 73 Q60 79 66 73" stroke="#B91C1C" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                    <!-- หมวกฟางชาวสวน -->
+                    <ellipse cx="60" cy="43" rx="38" ry="9" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+                    <path d="M40 42 C42 24, 78 24, 80 42 Z" fill="#FBBF24" stroke="#B45309" stroke-width="2"/>
+                    <path d="M40 38 Q60 42 80 38" stroke="#EF4444" stroke-width="4" fill="none"/>
+                </svg>`;
+            }
+            // ตัวละครชาวสวนชาย (หมวกฟาง + ผ้าพันคอแดง + ชุดเอี๊ยมเขียว)
+            return `
+            <svg viewBox="0 0 120 120" class="w-full h-full">
+                <circle cx="60" cy="60" r="56" fill="#DCFCE7"/>
+                <!-- ลำตัวและชุดเอี๊ยม -->
+                <path d="M32 114 C35 88, 85 88, 88 114 Z" fill="#FEF08A"/>
+                <path d="M41 92 L41 114 L79 114 L79 92 Z" fill="#15803D"/>
+                <circle cx="46" cy="96" r="2.5" fill="#FACC15"/>
+                <circle cx="74" cy="96" r="2.5" fill="#FACC15"/>
+                <!-- ผ้าพันคอ -->
+                <path d="M46 88 Q60 96 74 88 L68 97 L52 97 Z" fill="#EF4444"/>
+                <!-- ใบหน้า -->
+                <circle cx="60" cy="63" r="24" fill="#FCD34D"/>
+                <!-- ผมสั้น -->
+                <path d="M36 58 C36 42, 84 42, 84 58 C78 48, 42 48, 36 58 Z" fill="#451A03"/>
+                <!-- ตา แก้ม ปาก -->
+                <circle cx="51" cy="63" r="3.2" fill="#1E293B"/>
+                <circle cx="69" cy="63" r="3.2" fill="#1E293B"/>
+                <path d="M53 72 Q60 79 67 72" stroke="#78350F" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+                <!-- หมวกฟางชาวสวน -->
+                <ellipse cx="60" cy="42" rx="39" ry="9" fill="#F59E0B" stroke="#92400E" stroke-width="2"/>
+                <path d="M40 41 C42 23, 78 23, 80 41 Z" fill="#FACC15" stroke="#92400E" stroke-width="2"/>
+                <path d="M40 37 Q60 41 80 37" stroke="#16A34A" stroke-width="4" fill="none"/>
+            </svg>`;
+        }
+
+        // ภาพ SVG ต้นกล้วยในแปลงตามระยะเติบโต (0 = ว่าง, 1 = ต้นกล้า, 2 = ต้นโต, 3 = ออกปลี, 4 = สุกเหลืองอร่าม)
+        function getBananaStageSVG(stage, bananaColor = '#FACC15') {
+            if (stage === 1) {
+                // ระยะที่ 1: ต้นกล้าเล็กๆ
+                return `
+                <svg viewBox="0 0 100 100" class="w-20 h-20 sm:w-24 sm:h-24 mx-auto sway-fast">
+                    <path d="M48 88 L48 64 L52 64 L52 88 Z" fill="#65A30D"/>
+                    <path d="M50 66 C34 56, 24 62, 20 72 C32 70, 42 68, 50 68 Z" fill="#4ADE80"/>
+                    <path d="M50 66 C66 56, 76 62, 80 72 C68 70, 58 68, 50 68 Z" fill="#22C55E"/>
+                    <path d="M50 65 C47 50, 49 42, 51 38 C53 42, 54 50, 50 65 Z" fill="#86EFAC"/>
+                </svg>`;
+            }
+            if (stage === 2) {
+                // ระยะที่ 2: ต้นกล้วยโตใบใหญ่
+                return `
+                <svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-28 sm:h-28 mx-auto sway-slow">
+                    <path d="M45 92 C44 68, 46 52, 48 38 L53 38 C55 52, 56 68, 55 92 Z" fill="#4D7C0F"/>
+                    <path d="M48 44 C26 32, 10 42, 5 58 C22 52, 36 50, 48 48 Z" fill="#16A34A"/>
+                    <path d="M48 40 C24 20, 10 22, 4 34 C22 32, 36 36, 48 43 Z" fill="#4ADE80"/>
+                    <path d="M52 44 C74 32, 90 42, 95 58 C78 52, 64 50, 52 48 Z" fill="#15803D"/>
+                    <path d="M52 40 C76 20, 90 22, 96 34 C78 32, 64 36, 52 43 Z" fill="#22C55E"/>
+                    <path d="M50 40 C46 22, 48 12, 51 6 C54 12, 54 22, 50 40 Z" fill="#86EFAC"/>
+                </svg>`;
+            }
+            if (stage === 3) {
+                // ระยะที่ 3: ออกปลีและเครือกล้วยดิบสีเขียว
+                return `
+                <svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-28 sm:h-28 mx-auto sway-slow">
+                    <path d="M44 92 C43 66, 45 48, 47 34 L53 34 C55 48, 56 66, 55 92 Z" fill="#4D7C0F"/>
+                    <path d="M47 40 C22 28, 8 38, 4 54 C20 48, 34 46, 47 44 Z" fill="#16A34A"/>
+                    <path d="M47 36 C22 16, 8 18, 3 30 C20 28, 34 32, 47 39 Z" fill="#4ADE80"/>
+                    <path d="M53 40 C78 28, 92 38, 96 54 C80 48, 66 46, 53 44 Z" fill="#15803D"/>
+                    <path d="M53 36 C78 16, 92 18, 97 30 C80 28, 66 32, 53 39 Z" fill="#22C55E"/>
+                    <!-- เครือกล้วยดิบสีเขียว + หัวปลีสีแดง -->
+                    <path d="M54 42 Q66 48 64 64" stroke="#3F6212" stroke-width="3.5" fill="none"/>
+                    <ellipse cx="64" cy="52" rx="8" ry="4.5" fill="#84CC16" transform="rotate(-15 64 52)"/>
+                    <ellipse cx="64" cy="59" rx="7" ry="4" fill="#65A30D" transform="rotate(-10 64 59)"/>
+                    <path d="M60 65 L68 65 L64 76 Z" fill="#9F1239"/>
+                </svg>`;
+            }
+            // ระยะที่ 4: เครือกล้วยสุกสีเหลืองอร่ามพร้อมเก็บเกี่ยว!
+            return `
+            <svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-28 sm:h-28 mx-auto ripe-bounce">
+                <!-- แสงออร่าสีทอง -->
+                <circle cx="65" cy="56" r="20" fill="#FEF08A" opacity="0.55"/>
+                <path d="M44 92 C43 66, 45 48, 47 34 L53 34 C55 48, 56 66, 55 92 Z" fill="#4D7C0F"/>
+                <path d="M47 40 C22 28, 8 38, 4 54 C20 48, 34 46, 47 44 Z" fill="#16A34A"/>
+                <path d="M47 36 C22 16, 8 18, 3 30 C20 28, 34 32, 47 39 Z" fill="#4ADE80"/>
+                <path d="M53 40 C78 28, 92 38, 96 54 C80 48, 66 46, 53 44 Z" fill="#15803D"/>
+                <path d="M53 36 C78 16, 92 18, 97 30 C80 28, 66 32, 53 39 Z" fill="#22C55E"/>
+                <!-- เครือกล้วยสุกเต็มที่ -->
+                <path d="M54 42 Q68 48 65 68" stroke="#65A30D" stroke-width="4" fill="none"/>
+                <ellipse cx="65" cy="50" rx="11" ry="5.5" fill="${bananaColor}" stroke="#A16207" stroke-width="1.2" transform="rotate(-15 65 50)"/>
+                <ellipse cx="66" cy="58" rx="10.5" ry="5.5" fill="${bananaColor}" stroke="#A16207" stroke-width="1.2" transform="rotate(-12 66 58)"/>
+                <ellipse cx="65" cy="66" rx="9.5" ry="5" fill="${bananaColor}" stroke="#A16207" stroke-width="1.2" transform="rotate(-8 65 66)"/>
+                <text x="72" y="38" font-size="14">✨</text>
+            </svg>`;
+        }
+
+        /* =====================================================================
+           6. ระบบสร้างบัญชี / เข้าสู่ระบบ / บันทึกข้อมูล
+        ===================================================================== */
+        const LOCAL_USERS_KEY = 'atom_banana_users_db';
+        const CURRENT_SESSION_KEY = 'atom_banana_current_user';
+
+        function getLocalUsersDB() {
+            try {
+                return JSON.parse(localStorage.getItem(LOCAL_USERS_KEY)) || {};
+            } catch {
+                return {};
+            }
+        }
+
+        function saveLocalUser(userState) {
+            const db = getLocalUsersDB();
+            userState.updatedAt = Date.now();
+            db[userState.username.toLowerCase()] = userState;
+            localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(db));
+            localStorage.setItem(CURRENT_SESSION_KEY, userState.username.toLowerCase());
+        }
+
+        function switchAuthTab(tab) {
+            playSound('click');
+            const loginForm = document.getElementById('login-form');
+            const regForm = document.getElementById('register-form');
+            const loginBtn = document.getElementById('tab-login-btn');
+            const regBtn = document.getElementById('tab-register-btn');
+
+            document.getElementById('login-error').classList.add('hidden');
+            document.getElementById('reg-error').classList.add('hidden');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                loginBtn.className = 'py-2.5 rounded-xl font-bold text-sm sm:text-base transition bg-green-600 text-white shadow';
+                regBtn.className = 'py-2.5 rounded-xl font-bold text-sm sm:text-base transition text-green-800 hover:bg-green-200';
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                regBtn.className = 'py-2.5 rounded-xl font-bold text-sm sm:text-base transition bg-green-600 text-white shadow';
+                loginBtn.className = 'py-2.5 rounded-xl font-bold text-sm sm:text-base transition text-green-800 hover:bg-green-200';
+                const gender = document.querySelector('input[name="reg-gender"]:checked')?.value || 'male';
+                updateAuthAvatarPreview(gender);
+            }
+        }
+
+        function updateAuthAvatarPreview(gender) {
+            document.getElementById('auth-character-preview').innerHTML = getCharacterSVG(gender);
+            const label = document.getElementById('auth-character-label');
+            if (gender === 'female') {
+                label.textContent = 'ชาวสวนสาว (เพศหญิง)';
+                label.className = 'mt-2 inline-block bg-pink-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow';
+            } else {
+                label.textContent = 'ชาวสวนหนุ่ม (เพศชาย)';
+                label.className = 'mt-2 inline-block bg-green-700 text-white text-xs font-bold px-3 py-1 rounded-full shadow';
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value.trim();
+            const gender = document.querySelector('input[name="reg-gender"]:checked')?.value || 'male';
+            const errorBox = document.getElementById('reg-error');
+            const btn = document.getElementById('btn-submit-register');
+
+            errorBox.classList.add('hidden');
+            if (!username || !password) return;
+
+            btn.disabled = true;
+            btn.textContent = 'กำลังสร้างบัญชี...';
+
+            try {
+                const key = username.toLowerCase();
+                const localDB = getLocalUsersDB();
+
+                // ตรวจสอบชื่อซ้ำใน Local และ Turso (ถ้าเชื่อมต่อ)
+                if (localDB[key]) {
+                    throw new Error('ชื่อผู้ใช้นี้มีคนใช้แล้ว กรุณาตั้งชื่ออื่น');
+                }
+                const remoteUser = await fetchUserFromTurso(username);
+                if (remoteUser) {
+                    throw new Error('ชื่อผู้ใช้นี้มีอยู่ในฐานข้อมูลแล้ว กรุณาตั้งชื่ออื่น');
+                }
+
+                const newUser = createDefaultGameState(username, password, gender);
+                saveLocalUser(newUser);
+                currentUser = newUser;
+                await syncCurrentUserToTurso(false);
+
+                playSound('levelup');
+                enterGame();
+                showToast(`🎉 ยินดีต้อนรับคุณ ${username} สู่สวนกล้วยของอะตอม!`, 'success');
+            } catch (err) {
+                errorBox.textContent = err.message;
+                errorBox.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🌱 สร้างบัญชีและเริ่มปลูกกล้วย!';
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            const errorBox = document.getElementById('login-error');
+            const btn = document.getElementById('btn-submit-login');
+
+            errorBox.classList.add('hidden');
+            btn.disabled = true;
+            btn.textContent = 'กำลังเข้าสู่ระบบ...';
+
+            try {
+                const key = username.toLowerCase();
+                const localDB = getLocalUsersDB();
+                let foundUser = localDB[key] || null;
+
+                // ลองดึงข้อมูลล่าสุดจาก Turso หากเชื่อมต่อไว้
+                const remoteUser = await fetchUserFromTurso(username);
+                if (remoteUser) {
+                    if (!foundUser || (remoteUser.updatedAt || 0) >= (foundUser.updatedAt || 0)) {
+                        foundUser = remoteUser;
+                    }
+                }
+
+                if (!foundUser) {
+                    throw new Error('ไม่พบบัญชีผู้ใช้นี้ กรุณาตรวจสอบชื่อผู้ใช้หรือสร้างบัญชีใหม่');
+                }
+                if (foundUser.password !== password) {
+                    throw new Error('รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง');
+                }
+
+                // ตรวจสอบโครงสร้างข้อมูลให้ครบถ้วน
+                currentUser = Object.assign(createDefaultGameState(foundUser.username, foundUser.password, foundUser.gender), foundUser);
+                saveLocalUser(currentUser);
+
+                playSound('harvest');
+                enterGame();
+                showToast(`👋 สวัสดีคุณ ${currentUser.username} ยินดีต้อนรับกลับสวน!`, 'success');
+            } catch (err) {
+                errorBox.textContent = err.message;
+                errorBox.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🚜 เข้าสู่สวนกล้วยของฉัน!';
+            }
+        }
+
+        function logoutGame() {
+            if (currentUser) {
+                saveLocalUser(currentUser);
+                syncCurrentUserToTurso(false);
+            }
+            currentUser = null;
+            localStorage.removeItem(CURRENT_SESSION_KEY);
+            if (gameLoopInterval) clearInterval(gameLoopInterval);
+
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('top-player-bar').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            playSound('click');
+        }
+
+        /* =====================================================================
+           7. การทำงานหลักภายในเกม (ปลูก, รดน้ำ, เก็บเกี่ยว, ขาย, แปรรูป, อัพเลเวล)
+        ===================================================================== */
+        function enterGame() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('top-player-bar').classList.remove('hidden');
+
+            // ตั้งค่าโปรไฟล์ด้านบนตามเพศที่สมัครไว้
+            document.getElementById('header-avatar').innerHTML = getCharacterSVG(currentUser.gender);
+            document.getElementById('header-username').textContent = currentUser.username;
+
+            // เลือกเมล็ดพันธุ์เริ่มต้นที่มี
+            const availableSeed = BANANA_TYPES.find(b => (currentUser.seeds[b.id] || 0) > 0);
+            if (availableSeed) selectedSeedId = availableSeed.id;
+
+            renderAllUI();
+
+            if (gameLoopInterval) clearInterval(gameLoopInterval);
+            gameLoopInterval = setInterval(gameTick, 250);
+        }
+
+        // วนลูปอัปเดตเวลาการเติบโตของต้นกล้วยในแปลง
+        function gameTick() {
+            if (!currentUser) return;
+            updateFarmTimersOnly();
+            updateFreeSeedButtonState();
+
+            autoSaveCounter++;
+            if (autoSaveCounter >= 40) { // เซฟอัตโนมัติทุก ~10 วินาที
+                autoSaveCounter = 0;
+                saveLocalUser(currentUser);
+            }
+        }
+
+        // เพิ่มค่า EXP และตรวจสอบการอัพเลเวล
+        function addExp(amount) {
+            currentUser.exp += amount;
+            let leveledUp = false;
+            while (currentUser.exp >= getRequiredExp(currentUser.level)) {
+                currentUser.exp -= getRequiredExp(currentUser.level);
+                currentUser.level += 1;
+                leveledUp = true;
+            }
+            if (leveledUp) {
+                playSound('levelup');
+                const unlockedBanana = BANANA_TYPES.find(b => b.unlockLevel === currentUser.level);
+                const bonusPct = Math.round((getLevelPriceMultiplier(currentUser.level) - 1) * 100);
+                let msg = `🎊 อัพเลเวล ${currentUser.level} แล้ว! โบนัสราคาขายเพิ่มเป็น +${bonusPct}%`;
+                if (unlockedBanana) {
+                    msg += ` และปลดล็อก "${unlockedBanana.name}"!`;
+                }
+                showToast(msg, 'levelup');
+            }
+        }
+
+        // รับเมล็ดกล้วยฟรี
+        function claimFreeSeed() {
+            const now = Date.now();
+            const totalSeeds = Object.values(currentUser.seeds).reduce((a, b) => a + b, 0);
+            const hasGrowing = currentUser.plots.some(p => p.bananaId !== null);
+
+            // ถ้าเมล็ดหมดเกลี้ยงและไม่มีต้นกล้วยในแปลงเลย ให้กดรับได้ทันทีโดยไม่ต้องรอคูลดาวน์
+            if (now < freeSeedCooldownUntil && (totalSeeds > 0 || hasGrowing)) {
+                const remain = Math.ceil((freeSeedCooldownUntil - now) / 1000);
+                showToast(`⏳ รออีก ${remain} วินาที จึงจะรับเมล็ดฟรีรอบถัดไปได้`, 'warning');
+                return;
+            }
+
+            currentUser.seeds.namwa = (currentUser.seeds.namwa || 0) + 2;
+            freeSeedCooldownUntil = now + 10000; // คูลดาวน์ 10 วินาที
+            if ((currentUser.seeds[selectedSeedId] || 0) <= 0) {
+                selectedSeedId = 'namwa';
+            }
+
+            playSound('harvest');
+            spawnFloatingText('+2 เมล็ดกล้วยน้ำว้า 🌱', window.innerWidth / 2, 160, '#15803D');
+            saveLocalUser(currentUser);
+            renderAllUI();
+        }
+
+        function updateFreeSeedButtonState() {
+            const btn = document.getElementById('btn-free-seed');
+            if (!btn) return;
+            const now = Date.now();
+            const totalSeeds = Object.values(currentUser.seeds).reduce((a, b) => a + b, 0);
+            const hasGrowing = currentUser.plots.some(p => p.bananaId !== null);
+
+            if (now < freeSeedCooldownUntil && (totalSeeds > 0 || hasGrowing)) {
+                const remain = Math.ceil((freeSeedCooldownUntil - now) / 1000);
+                btn.textContent = `⏳ รอ ${remain} วิ`;
+            } else {
+                btn.textContent = '🌱 รับเมล็ดฟรี';
+            }
+        }
+
+        function selectSeedToPlant(bananaId) {
+            playSound('click');
+            selectedSeedId = bananaId;
+            renderSeedSelector();
+        }
+
+        // ปลูกกล้วยลงในแปลง
+        function plantInPlot(plotIndex, event) {
+            const plot = currentUser.plots[plotIndex];
+            if (!plot || plot.bananaId !== null) return;
+
+            const seedCount = currentUser.seeds[selectedSeedId] || 0;
+            if (seedCount <= 0) {
+                // ลองหาเมล็ดอื่นที่มีในกระเป๋า
+                const fallback = BANANA_TYPES.find(b => (currentUser.seeds[b.id] || 0) > 0);
+                if (!fallback) {
+                    showToast('🌱 เมล็ดพันธุ์หมด! กดปุ่ม "รับเมล็ดฟรี" ด้านบนได้เลย', 'warning');
+                    return;
+                }
+                selectedSeedId = fallback.id;
+            }
+
+            const bananaInfo = BANANA_TYPES.find(b => b.id === selectedSeedId);
+            currentUser.seeds[selectedSeedId] -= 1;
+            plot.bananaId = bananaInfo.id;
+            plot.plantedAt = Date.now();
+            plot.duration = bananaInfo.growTime * 1000;
+            plot.watered = false;
+
+            playSound('plant');
+            if (event) {
+                spawnFloatingText(`ปลูก${bananaInfo.name} 🌱`, event.clientX, event.clientY, '#16A34A');
+            }
+            saveLocalUser(currentUser);
+            renderAllUI();
+        }
+
+        // รดน้ำต้นกล้วย (ลดเวลาเติบโต 2 วินาที)
+        function waterPlot(plotIndex, event) {
+            if (event) event.stopPropagation();
+            const plot = currentUser.plots[plotIndex];
+            if (!plot || !plot.bananaId || plot.watered) return;
+
+            plot.plantedAt -= 2000; // เร่งเวลา 2 วินาที
+            plot.watered = true;
+            playSound('water');
+            if (event) {
+                spawnFloatingText('💧 ชุ่มฉ่ำ! -2 วิ', event.clientX, event.clientY, '#0284C7');
+            }
+            saveLocalUser(currentUser);
+            renderFarmGrid();
+        }
+
+        function waterAllPlots() {
+            let count = 0;
+            currentUser.plots.forEach(plot => {
+                if (plot.bananaId && !plot.watered) {
+                    const elapsed = Date.now() - plot.plantedAt;
+                    if (elapsed < plot.duration) {
+                        plot.plantedAt -= 2000;
+                        plot.watered = true;
+                        count++;
+                    }
+                }
+            });
+            if (count > 0) {
+                playSound('water');
+                showToast(`💧 รดน้ำต้นกล้วย ${count} แปลงเรียบร้อย!`, 'info');
+                saveLocalUser(currentUser);
+                renderFarmGrid();
+            } else {
+                showToast('ไม่มีแปลงที่ต้องรดน้ำในตอนนี้', 'info');
+            }
+        }
+
+        // เก็บเกี่ยวกล้วยที่สุกแล้ว
+        function harvestPlot(plotIndex, event) {
+            const plot = currentUser.plots[plotIndex];
+            if (!plot || !plot.bananaId) return;
+
+            const elapsed = Date.now() - plot.plantedAt;
+            if (elapsed < plot.duration) {
+                showToast('🌿 กล้วยยังไม่สุก กรุณารออีกสักครู่!', 'warning');
+                return;
+            }
+
+            const bananaInfo = BANANA_TYPES.find(b => b.id === plot.bananaId);
+            const yieldAmount = 2; // เก็บเกี่ยวได้รอบละ 2 หวี
+
+            currentUser.bananas[bananaInfo.id] = (currentUser.bananas[bananaInfo.id] || 0) + yieldAmount;
+            addExp(bananaInfo.exp);
+
+            // เคลียร์แปลงให้ว่าง
+            plot.bananaId = null;
+            plot.plantedAt = null;
+            plot.duration = 0;
+            plot.watered = false;
+
+            playSound('harvest');
+            if (event) {
+                spawnFloatingText(`+${yieldAmount} หวี (+${bananaInfo.exp} EXP) 🍌`, event.clientX, event.clientY, '#D97706');
+            }
+            saveLocalUser(currentUser);
+            syncCurrentUserToTurso(false);
+            renderAllUI();
+        }
+
+        function harvestAllPlots() {
+            let harvestedCount = 0;
+            let totalExp = 0;
+            const now = Date.now();
+
+            currentUser.plots.forEach(plot => {
+                if (plot.bananaId && (now - plot.plantedAt >= plot.duration)) {
+                    const bananaInfo = BANANA_TYPES.find(b => b.id === plot.bananaId);
+                    currentUser.bananas[bananaInfo.id] = (currentUser.bananas[bananaInfo.id] || 0) + 2;
+                    totalExp += bananaInfo.exp;
+                    harvestedCount++;
+
+                    plot.bananaId = null;
+                    plot.plantedAt = null;
+                    plot.duration = 0;
+                    plot.watered = false;
+                }
+            });
+
+            if (harvestedCount > 0) {
+                addExp(totalExp);
+                playSound('harvest');
+                showToast(`🧺 เก็บเกี่ยว ${harvestedCount} แปลง (+${harvestedCount * 2} หวี, +${totalExp} EXP)!`, 'success');
+                saveLocalUser(currentUser);
+                syncCurrentUserToTurso(false);
+                renderAllUI();
+            } else {
+                showToast('ยังไม่มีเครือกล้วยที่สุกพร้อมเก็บเกี่ยว', 'info');
+            }
+        }
+
+        // ซื้อเมล็ดพันธุ์กล้วย
+        function buySeed(bananaId, qty = 1) {
+            const banana = BANANA_TYPES.find(b => b.id === bananaId);
+            if (!banana) return;
+            if (currentUser.level < banana.unlockLevel) {
+                showToast(`🔒 ต้องถึงเลเวล ${banana.unlockLevel} ก่อนจึงจะซื้อพันธุ์นี้ได้`, 'warning');
+                return;
+            }
+            const totalCost = banana.seedPrice * qty;
+            if (currentUser.coins < totalCost) {
+                showToast('🪙 เหรียญไม่พอซื้อเมล็ดพันธุ์นี้!', 'error');
+                return;
+            }
+
+            currentUser.coins -= totalCost;
+            currentUser.seeds[bananaId] = (currentUser.seeds[bananaId] || 0) + qty;
+            selectedSeedId = bananaId;
+
+            playSound('coin');
+            showToast(`🌱 ซื้อเมล็ด${banana.name} x${qty} สำเร็จ!`, 'success');
+            saveLocalUser(currentUser);
+            renderAllUI();
+        }
+
+        // ขายผลกล้วยสด
+        function sellFreshBanana(bananaId, qty = 1) {
+            const currentQty = currentUser.bananas[bananaId] || 0;
+            if (currentQty < qty) return;
+
+            const banana = BANANA_TYPES.find(b => b.id === bananaId);
+            const unitPrice = calculateSellPrice(banana.baseSellPrice, currentUser.level);
+            const totalEarned = unitPrice * qty;
+            const expGain = Math.ceil(banana.exp * 0.4) * qty;
+
+            currentUser.bananas[bananaId] -= qty;
+            currentUser.coins += totalEarned;
+            addExp(expGain);
+
+            playSound('coin');
+            showToast(`💰 ขาย${banana.name} x${qty} ได้รับ +${totalEarned.toLocaleString()} เหรียญ!`, 'success');
+            saveLocalUser(currentUser);
+            syncCurrentUserToTurso(false);
+            renderAllUI();
+        }
+
+        function sellAllFreshBananas() {
+            let totalEarned = 0;
+            let totalQty = 0;
+            let totalExp = 0;
+
+            BANANA_TYPES.forEach(banana => {
+                const qty = currentUser.bananas[banana.id] || 0;
+                if (qty > 0) {
+                    const unitPrice = calculateSellPrice(banana.baseSellPrice, currentUser.level);
+                    totalEarned += unitPrice * qty;
+                    totalQty += qty;
+                    totalExp += Math.ceil(banana.exp * 0.4) * qty;
+                    currentUser.bananas[banana.id] = 0;
+                }
+            });
+
+            if (totalQty === 0) {
+                showToast('ไม่มีผลกล้วยสดในคลังสำหรับขาย', 'info');
+                return;
+            }
+
+            currentUser.coins += totalEarned;
+            addExp(totalExp);
+            playSound('coin');
+            showToast(`💰 ขายกล้วยสดทั้งหมด ${totalQty} หวี ได้เงิน +${totalEarned.toLocaleString()} เหรียญ!`, 'success');
+            saveLocalUser(currentUser);
+            syncCurrentUserToTurso(false);
+            renderAllUI();
+        }
+
+        // ซื้อเครื่องมือแปรรูป
+        function buyProcessingTool(procId) {
+            const item = PROCESSING_ITEMS.find(p => p.id === procId);
+            if (!item || currentUser.unlockedTools.includes(procId)) return;
+
+            if (currentUser.coins < item.toolCost) {
+                showToast(`🪙 เหรียญไม่พอ! ต้องใช้ ${item.toolCost.toLocaleString()} เหรียญ`, 'error');
+                return;
+            }
+
+            currentUser.coins -= item.toolCost;
+            currentUser.unlockedTools.push(procId);
+            addExp(40);
+
+            playSound('levelup');
+            showToast(`🛠️ ปลดล็อก "${item.toolName}" สำเร็จ! พร้อมแปรรูป${item.name}แล้ว`, 'success');
+            saveLocalUser(currentUser);
+            syncCurrentUserToTurso(false);
+            renderAllUI();
+        }
+
+        // แปรรูปกล้วยเป็นสินค้า
+        function craftProcessedItem(procId) {
+            const item = PROCESSING_ITEMS.find(p => p.id === procId);
+            if (!item) return;
+            if (!currentUser.unlockedTools.includes(procId)) {
+                showToast('🔒 กรุณาซื้อเครื่องมือแปรรูปก่อน!', 'warning');
+                return;
+            }
+
+            const totalBananas = Object.values(currentUser.bananas).reduce((a, b) => a + b, 0);
+            if (totalBananas < item.bananaRequired) {
+                showToast(`🍌 กล้วยในคลังไม่พอ! ต้องใช้กล้วยทั้งหมด ${item.bananaRequired} หวี (มี ${totalBananas} หวี)`, 'warning');
+                return;
+            }
+
+            // หักกล้วยออกจากคลังโดยเรียงจากพันธุ์ระดับเริ่มต้นก่อนเพื่อประหยัดพันธุ์แพง
+            let remainingToDeduct = item.bananaRequired;
+            for (const b of BANANA_TYPES) {
+                if (remainingToDeduct <= 0) break;
+                const available = currentUser.bananas[b.id] || 0;
+                if (available > 0) {
+                    const take = Math.min(available, remainingToDeduct);
+                    currentUser.bananas[b.id] -= take;
+                    remainingToDeduct -= take;
+                }
+            }
+
+            currentUser.processedGoods[procId] = (currentUser.processedGoods[procId] || 0) + 1;
+            addExp(item.exp);
+
+            playSound('harvest');
+            showToast(`${item.icon} แปรรูป "${item.name}" สำเร็จ (+${item.exp} EXP)!`, 'success');
+            saveLocalUser(currentUser);
+            renderAllUI();
+        }
+
+        // ขายสินค้าแปรรูป
+        function sellProcessedItem(procId, sellAll = false) {
+            const qty = currentUser.processedGoods[procId] || 0;
+            if (qty <= 0) return;
+
+            const sellQty = sellAll ? qty : 1;
+            const item = PROCESSING_ITEMS.find(p => p.id === procId);
+            const unitPrice = calculateSellPrice(item.baseSellPrice, currentUser.level);
+            const totalEarned = unitPrice * sellQty;
+
+            currentUser.processedGoods[procId] -= sellQty;
+            currentUser.coins += totalEarned;
+            addExp(Math.ceil(item.exp * 0.3) * sellQty);
+
+            playSound('coin');
+            showToast(`💵 ขาย${item.name} x${sellQty} รับเงิน +${totalEarned.toLocaleString()} เหรียญ!`, 'success');
+            saveLocalUser(currentUser);
+            syncCurrentUserToTurso(false);
+            renderAllUI();
+        }
+
+        /* =====================================================================
+           8. การแสดงผล UI (RENDERING FUNCTIONS)
+        ===================================================================== */
+        function switchGameTab(tab) {
+            playSound('click');
+            activeGameTab = tab;
+            ['farm', 'market', 'factory'].forEach(t => {
+                const view = document.getElementById(`view-${t}`);
+                const nav = document.getElementById(`nav-${t}`);
+                if (t === tab) {
+                    view.classList.remove('hidden');
+                    nav.className = 'py-2.5 sm:py-3 px-2 rounded-xl font-extrabold text-xs sm:text-base flex items-center justify-center gap-1.5 transition bg-yellow-400 text-green-950 shadow';
+                } else {
+                    view.classList.add('hidden');
+                    nav.className = 'py-2.5 sm:py-3 px-2 rounded-xl font-extrabold text-xs sm:text-base flex items-center justify-center gap-1.5 transition text-yellow-100 hover:bg-green-700';
+                }
+            });
+            renderAllUI();
+        }
+
+        function renderAllUI() {
+            if (!currentUser) return;
+            renderHeaderStats();
+            renderSeedSelector();
+            renderFarmGrid();
+            renderMarketAndSeeds();
+            renderFactory();
+        }
+
+        function renderHeaderStats() {
+            document.getElementById('header-coins').textContent = currentUser.coins.toLocaleString();
+            document.getElementById('header-level-badge').textContent = `Lv.${currentUser.level}`;
+
+            const reqExp = getRequiredExp(currentUser.level);
+            const expPct = Math.min(100, Math.round((currentUser.exp / reqExp) * 100));
+            document.getElementById('header-exp-bar').style.width = `${expPct}%`;
+
+            const bonusPct = Math.round((getLevelPriceMultiplier(currentUser.level) - 1) * 100);
+            document.getElementById('header-price-bonus').textContent = `+${bonusPct}%`;
+
+            const totalBananas = Object.values(currentUser.bananas).reduce((a, b) => a + b, 0);
+            document.getElementById('badge-banana-count').textContent = totalBananas;
+            document.getElementById('factory-total-bananas').textContent = `${totalBananas.toLocaleString()} หวี`;
+        }
+
+        function renderSeedSelector() {
+            const container = document.getElementById('seed-selector-list');
+            const selectedInfo = BANANA_TYPES.find(b => b.id === selectedSeedId) || BANANA_TYPES[0];
+            document.getElementById('selected-seed-label').textContent = `กำลังเลือก: ${selectedInfo.name}`;
+
+            let html = '';
+            BANANA_TYPES.forEach(banana => {
+                const count = currentUser.seeds[banana.id] || 0;
+                const isSelected = banana.id === selectedSeedId;
+                const isUnlocked = currentUser.level >= banana.unlockLevel;
+                if (!isUnlocked && count === 0) return;
+
+                html += `
+                <button onclick="selectSeedToPlant('${banana.id}')"
+                        class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border-2 transition ${
+                            isSelected
+                                ? 'bg-yellow-300 border-green-700 text-green-950 shadow-sm scale-105'
+                                : 'bg-white border-green-300 text-green-900 hover:bg-green-100'
+                        }">
+                    <span>🍌</span>
+                    <span>${banana.name}</span>
+                    <span class="bg-green-700 text-white px-1.5 py-0.2 rounded-full text-[11px]">${count}</span>
+                </button>`;
+            });
+
+            if (!html) {
+                html = `<span class="text-xs text-amber-700 font-semibold">ไม่มีเมล็ดในกระเป๋า กดรับเมล็ดฟรีหรือซื้อที่ร้านค้าได้เลย!</span>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function renderFarmGrid() {
+            const grid = document.getElementById('farm-plots-grid');
+            const now = Date.now();
+
+            grid.innerHTML = currentUser.plots.map((plot, idx) => {
+                if (!plot.bananaId) {
+                    return `
+                    <div onclick="plantInPlot(${idx}, event)"
+                         class="farm-plot cursor-pointer rounded-3xl p-3 sm:p-4 h-48 sm:h-56 flex flex-col items-center justify-between text-center relative overflow-hidden group">
+                        <span class="text-[11px] font-bold text-amber-200/80 bg-black/30 px-2.5 py-0.5 rounded-full">แปลงที่ ${idx + 1}</span>
+                        <div class="w-14 h-14 rounded-full bg-amber-900/60 border-2 border-dashed border-amber-400/70 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+                            🌱
+                        </div>
+                        <span class="text-xs sm:text-sm font-extrabold text-yellow-200 bg-green-800/90 px-3 py-1 rounded-xl border border-yellow-400/50">
+                            + คลิกเพื่อปลูก
+                        </span>
+                    </div>`;
+                }
+
+                const banana = BANANA_TYPES.find(b => b.id === plot.bananaId);
+                const elapsed = now - plot.plantedAt;
+                const progress = Math.min(1, Math.max(0, elapsed / plot.duration));
+                const isRipe = progress >= 1;
+                const remainSec = Math.max(0, Math.ceil((plot.duration - elapsed) / 1000));
+
+                let stage = 1;
+                if (isRipe) stage = 4;
+                else if (progress >= 0.66) stage = 3;
+                else if (progress >= 0.33) stage = 2;
+
+                return `
+                <div id="plot-card-${idx}"
+                     onclick="${isRipe ? `harvestPlot(${idx}, event)` : ''}"
+                     class="farm-plot ${isRipe ? 'cursor-pointer ring-4 ring-yellow-300' : ''} rounded-3xl p-3 sm:p-4 h-48 sm:h-56 flex flex-col items-center justify-between text-center relative overflow-hidden">
+                    
+                    <div class="w-full flex items-center justify-between text-[11px] font-bold">
+                        <span class="text-amber-100 bg-black/35 px-2 py-0.5 rounded-full">${banana.name}</span>
+                        ${!isRipe && !plot.watered ? `
+                            <button onclick="waterPlot(${idx}, event)" class="bg-sky-400 hover:bg-sky-300 text-sky-950 px-2 py-0.5 rounded-full font-extrabold shadow">
+                                💧 รดน้ำ
+                            </button>
+                        ` : plot.watered && !isRipe ? `<span class="text-sky-300">💧 รดแล้ว</span>` : ''}
+                    </div>
+
+                    <!-- ภาพต้นกล้วย SVG ตามระยะเติบโต -->
+                    <div class="my-auto">
+                        ${getBananaStageSVG(stage, banana.color)}
+                    </div>
+
+                    <!-- แถบสถานะ / ปุ่มเก็บเกี่ยว -->
+                    <div class="w-full">
+                        ${isRipe ? `
+                            <div class="bg-gradient-to-r from-yellow-300 to-amber-400 text-green-950 font-extrabold text-xs sm:text-sm py-1.5 px-2 rounded-xl border-2 border-green-800 shadow animate-pulse">
+                                🧺 คลิกเก็บเกี่ยว!
+                            </div>
+                        ` : `
+                            <div class="text-[11px] font-bold text-yellow-200 mb-1" id="plot-timer-${idx}">
+                                ⏳ ออกผลใน ${remainSec} วิ
+                            </div>
+                            <div class="w-full h-2.5 bg-black/45 rounded-full overflow-hidden border border-amber-500/50">
+                                <div id="plot-bar-${idx}" class="h-full bg-gradient-to-r from-lime-400 to-yellow-400 transition-all duration-200" style="width: ${Math.round(progress * 100)}%"></div>
+                            </div>
+                        `}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // อัปเดตเฉพาะตัวเลขถอยหลังในแปลงเพื่อไม่ให้กระพริบ และรีเฟรชการ์ดเมื่อเปลี่ยนระยะเติบโต
+        function updateFarmTimersOnly() {
+            if (activeGameTab !== 'farm') return;
+            const now = Date.now();
+            let needFullReRender = false;
+
+            currentUser.plots.forEach((plot, idx) => {
+                if (!plot.bananaId) return;
+                const elapsed = now - plot.plantedAt;
+                const progress = Math.min(1, Math.max(0, elapsed / plot.duration));
+                const timerEl = document.getElementById(`plot-timer-${idx}`);
+                const barEl = document.getElementById(`plot-bar-${idx}`);
+
+                if (progress >= 1 && timerEl) {
+                    needFullReRender = true;
+                } else if (timerEl && barEl) {
+                    const remainSec = Math.max(0, Math.ceil((plot.duration - elapsed) / 1000));
+                    timerEl.textContent = `⏳ ออกผลใน ${remainSec} วิ`;
+                    barEl.style.width = `${Math.round(progress * 100)}%`;
+
+                    // ตรวจสอบเปลี่ยนระยะต้นกล้า -> ต้นโต -> ออกปลี
+                    const pct = progress * 100;
+                    if ((pct >= 33 && pct < 36) || (pct >= 66 && pct < 69)) {
+                        needFullReRender = true;
+                    }
+                }
+            });
+
+            if (needFullReRender) {
+                renderFarmGrid();
+            }
+        }
+
+        function renderMarketAndSeeds() {
+            // 1. คลังกล้วยสดพร้อมขาย
+            const invContainer = document.getElementById('fresh-banana-inventory');
+            invContainer.innerHTML = BANANA_TYPES.map(banana => {
+                const qty = currentUser.bananas[banana.id] || 0;
+                const sellPrice = calculateSellPrice(banana.baseSellPrice, currentUser.level);
+                const isUnlocked = currentUser.level >= banana.unlockLevel;
+
+                return `
+                <div class="rounded-2xl border-2 ${qty > 0 ? 'border-amber-400 bg-yellow-50/80' : 'border-gray-200 bg-gray-50/70'} p-3.5 flex flex-col justify-between gap-2">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl">🍌</span>
+                            <div>
+                                <div class="font-extrabold text-green-950 text-sm">${banana.name}</div>
+                                <div class="text-xs text-amber-700 font-semibold">ราคารับซื้อ: 🪙 ${sellPrice.toLocaleString()} / หวี</div>
+                            </div>
+                        </div>
+                        <span class="bg-amber-200 text-amber-950 font-black text-sm px-3 py-1 rounded-xl border border-amber-400">
+                            ${qty} หวี
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 mt-1">
+                        <button onclick="sellFreshBanana('${banana.id}', 1)" ${qty < 1 ? 'disabled' : ''}
+                                class="btn-game bg-yellow-400 hover:bg-yellow-300 text-green-950 font-bold text-xs py-2 rounded-xl border border-amber-600">
+                            ขาย 1 หวี (+${sellPrice})
+                        </button>
+                        <button onclick="sellFreshBanana('${banana.id}', ${qty})" ${qty < 1 ? 'disabled' : ''}
+                                class="btn-game bg-amber-500 hover:bg-amber-400 text-white font-bold text-xs py-2 rounded-xl border border-amber-700">
+                            ขายทั้งหมด (${qty})
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+
+            // 2. ร้านขายเมล็ดพันธุ์ตามเลเวล
+            const shopContainer = document.getElementById('seed-shop-grid');
+            shopContainer.innerHTML = BANANA_TYPES.map(banana => {
+                const isUnlocked = currentUser.level >= banana.unlockLevel;
+                const ownedSeeds = currentUser.seeds[banana.id] || 0;
+                const sellPrice = calculateSellPrice(banana.baseSellPrice, currentUser.level);
+
+                return `
+                <div class="rounded-2xl border-2 ${isUnlocked ? 'border-green-500 bg-green-50/70' : 'border-gray-300 bg-gray-100 opacity-80'} p-4 flex flex-col justify-between gap-2.5 relative">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-extrabold text-green-950 text-base">${banana.name}</span>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isUnlocked ? 'bg-green-600 text-white' : 'bg-gray-500 text-white'}">
+                                    Lv.${banana.unlockLevel}
+                                </span>
+                            </div>
+                            <p class="text-xs text-gray-600 mt-1">${banana.desc}</p>
+                        </div>
+                        <span class="text-xs font-bold bg-white border border-green-300 px-2 py-1 rounded-lg text-green-800 whitespace-nowrap">
+                            มี ${ownedSeeds} เมล็ด
+                        </span>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs bg-white/90 px-3 py-1.5 rounded-xl border border-green-200 text-green-900 font-semibold">
+                        <span>⏱️ โตใน ${banana.growTime} วิ</span>
+                        <span>💰 ขายได้ ${sellPrice} เหรียญ/หวี</span>
+                    </div>
+
+                    ${isUnlocked ? `
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="buySeed('${banana.id}', 1)" ${currentUser.coins < banana.seedPrice ? 'disabled' : ''}
+                                    class="btn-game bg-green-600 hover:bg-green-500 text-white font-bold text-xs py-2 rounded-xl border border-green-800">
+                                ซื้อ 1 (🪙 ${banana.seedPrice})
+                            </button>
+                            <button onclick="buySeed('${banana.id}', 5)" ${currentUser.coins < banana.seedPrice * 5 ? 'disabled' : ''}
+                                    class="btn-game bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs py-2 rounded-xl border border-emerald-900">
+                                ซื้อ 5 (🪙 ${banana.seedPrice * 5})
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="text-center py-2 bg-gray-200 text-gray-600 font-bold text-xs rounded-xl border border-gray-300">
+                            🔒 ปลดล็อกเมื่อถึงเลเวล ${banana.unlockLevel}
+                        </div>
+                    `}
+                </div>`;
+            }).join('');
+        }
+
+        function renderFactory() {
+            const container = document.getElementById('processing-grid');
+            const totalBananas = Object.values(currentUser.bananas).reduce((a, b) => a + b, 0);
+
+            container.innerHTML = PROCESSING_ITEMS.map(item => {
+                const isToolUnlocked = currentUser.unlockedTools.includes(item.id);
+                const stockCount = currentUser.processedGoods[item.id] || 0;
+                const sellPrice = calculateSellPrice(item.baseSellPrice, currentUser.level);
+                const canCraft = isToolUnlocked && totalBananas >= item.bananaRequired;
+
+                return `
+                <div class="rounded-3xl border-3 ${isToolUnlocked ? 'border-green-500 bg-gradient-to-br from-white to-yellow-50' : 'border-amber-300 bg-amber-50/60'} p-4 sm:p-5 shadow-md flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-14 h-14 rounded-2xl ${isToolUnlocked ? 'bg-yellow-200 border-2 border-green-600' : 'bg-gray-200 border-2 border-gray-400'} flex items-center justify-center text-3xl shrink-0">
+                                ${item.icon}
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h3 class="font-extrabold text-base sm:text-lg text-green-950">${item.name}</h3>
+                                    ${isToolUnlocked
+                                        ? `<span class="bg-green-600 text-white text-[11px] font-bold px-2 py-0.5 rounded-full">พร้อมผลิต</span>`
+                                        : `<span class="bg-amber-500 text-white text-[11px] font-bold px-2 py-0.5 rounded-full">ยังไม่ซื้อเครื่องมือ</span>`
+                                    }
+                                </div>
+                                <p class="text-xs text-gray-600 mt-0.5">${item.desc}</p>
+                            </div>
+                        </div>
+
+                        ${isToolUnlocked ? `
+                            <div class="text-right shrink-0">
+                                <div class="text-[11px] font-bold text-gray-500">ในคลัง</div>
+                                <div class="text-lg font-black text-green-800">${stockCount} ชิ้น</div>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- รายละเอียดวัตถุดิบและราคาขาย -->
+                    <div class="grid grid-cols-2 gap-2 bg-white/90 border border-green-200 rounded-2xl p-2.5 text-xs font-bold">
+                        <div class="text-amber-900">
+                            🍌 ใช้กล้วย: <span class="text-red-600">${item.bananaRequired} หวี</span>
+                        </div>
+                        <div class="text-green-800 text-right">
+                            💰 ขายได้: <span class="text-emerald-700">${sellPrice.toLocaleString()} เหรียญ</span>
+                        </div>
+                    </div>
+
+                    ${!isToolUnlocked ? `
+                        <button onclick="buyProcessingTool('${item.id}')" ${currentUser.coins < item.toolCost ? 'disabled' : ''}
+                                class="w-full btn-game bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-green-950 font-extrabold text-xs sm:text-sm py-3 rounded-2xl border-2 border-amber-700">
+                            🛠️ ซื้อ "${item.toolName}" (🪙 ${item.toolCost.toLocaleString()} เหรียญ)
+                        </button>
+                    ` : `
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="craftProcessedItem('${item.id}')" ${!canCraft ? 'disabled' : ''}
+                                    class="btn-game bg-green-600 hover:bg-green-500 text-white font-extrabold text-xs sm:text-sm py-2.5 rounded-xl border-2 border-green-800">
+                                ⚙️ แปรรูป (-${item.bananaRequired} หวี)
+                            </button>
+                            <button onclick="sellProcessedItem('${item.id}', true)" ${stockCount <= 0 ? 'disabled' : ''}
+                                    class="btn-game bg-yellow-400 hover:bg-yellow-300 text-green-950 font-extrabold text-xs sm:text-sm py-2.5 rounded-xl border-2 border-amber-600">
+                                💵 ขาย (${stockCount > 0 ? `+${(sellPrice * stockCount).toLocaleString()}` : '0'})
+                            </button>
+                        </div>
+                    `}
+                </div>`;
+            }).join('');
+        }
+
+        /* =====================================================================
+           9. เอฟเฟกต์ UI เสริม (Toast Notification & Floating Text)
+        ===================================================================== */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const styles = {
+                success: 'bg-green-700 text-white border-yellow-300',
+                warning: 'bg-amber-500 text-green-950 border-white',
+                error: 'bg-red-600 text-white border-red-200',
+                levelup: 'bg-gradient-to-r from-yellow-400 via-amber-400 to-yellow-500 text-green-950 border-green-800 font-extrabold',
+                info: 'bg-slate-800 text-white border-green-400'
+            };
+
+            toast.className = `${styles[type] || styles.info} border-2 rounded-2xl px-4 py-3 shadow-xl text-xs sm:text-sm font-bold transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        function spawnFloatingText(text, x, y, color = '#15803D') {
+            const el = document.createElement('div');
+            el.className = 'floating-text text-sm sm:text-base bg-white/90 px-2.5 py-0.5 rounded-full border border-yellow-400';
+            el.style.left = `${Math.min(window.innerWidth - 160, Math.max(16, x - 40))}px`;
+            el.style.top = `${Math.max(60, y - 20)}px`;
+            el.style.color = color;
+            el.textContent = text;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1150);
+        }
+
+        function closeProcessModal() {
+            document.getElementById('process-select-modal').classList.add('hidden');
+        }
+
+        /* =====================================================================
+           10. เริ่มต้นทำงานเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+        ===================================================================== */
+        window.onload = async function () {
+            // แสดงภาพตัวละครเริ่มต้นในหน้าสมัครสมาชิก
+            updateAuthAvatarPreview('male');
+
+            // ตรวจสอบว่ามีเซสชันผู้เล่นที่ค้างอยู่หรือไม่
+            const savedSessionKey = localStorage.getItem(CURRENT_SESSION_KEY);
+            if (savedSessionKey) {
+                const localDB = getLocalUsersDB();
+                let user = localDB[savedSessionKey];
+                if (user) {
+                    const remoteUser = await fetchUserFromTurso(user.username);
+                    if (remoteUser && (remoteUser.updatedAt || 0) > (user.updatedAt || 0)) {
+                        user = remoteUser;
+                    }
+                    currentUser = Object.assign(createDefaultGameState(user.username, user.password, user.gender), user);
+                    saveLocalUser(currentUser);
+                    enterGame();
+                }
+            }
+        };
+    </script>
+</body>
+</html>
