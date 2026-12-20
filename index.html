@@ -119,6 +119,82 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #16A34A;
         }
+
+        /* ==================== สไตล์เพิ่มเติมสำหรับโหมดตกแต่งบ้าน เนื้อเรื่อง และมินิเกม ==================== */
+        @keyframes petBob {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        .pet-bob {
+            animation: petBob 1.9s ease-in-out infinite;
+        }
+
+        @keyframes lampGlow {
+            0%, 100% { opacity: 0.75; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.06); }
+        }
+        .lamp-glow {
+            animation: lampGlow 2.4s ease-in-out infinite;
+        }
+
+        /* ลายผนังบ้านแต่ละแบบ */
+        .wall-bamboo {
+            background:
+                repeating-linear-gradient(90deg, rgba(161, 98, 7, 0.16) 0px, rgba(161, 98, 7, 0.16) 2px, transparent 2px, transparent 28px),
+                linear-gradient(180deg, #FDE68A 0%, #FCD34D 100%);
+        }
+        .wall-cream {
+            background:
+                repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.4) 0px, rgba(255, 255, 255, 0.4) 22px, transparent 22px, transparent 44px),
+                linear-gradient(180deg, #FEFCE8 0%, #FEF08A 100%);
+        }
+        .wall-leaf {
+            background:
+                radial-gradient(circle at 20% 25%, rgba(74, 222, 128, 0.35) 0, transparent 40%),
+                radial-gradient(circle at 80% 30%, rgba(134, 239, 172, 0.4) 0, transparent 45%),
+                linear-gradient(180deg, #DCFCE7 0%, #86EFAC 100%);
+        }
+        .wall-cafe {
+            background:
+                repeating-linear-gradient(0deg, rgba(120, 53, 15, 0.14) 0px, rgba(120, 53, 15, 0.14) 2px, transparent 2px, transparent 24px),
+                repeating-linear-gradient(90deg, rgba(120, 53, 15, 0.08) 0px, rgba(120, 53, 15, 0.08) 2px, transparent 2px, transparent 48px),
+                linear-gradient(180deg, #FED7AA 0%, #FDBA74 100%);
+        }
+
+        /* ลายพื้นบ้านแต่ละแบบ */
+        .floor-wood {
+            background:
+                repeating-linear-gradient(0deg, rgba(69, 26, 3, 0.25) 0px, rgba(69, 26, 3, 0.25) 2px, transparent 2px, transparent 22px),
+                linear-gradient(180deg, #B45309 0%, #78350F 100%);
+        }
+        .floor-pandan {
+            background:
+                repeating-linear-gradient(45deg, rgba(34, 197, 94, 0.3) 0px, rgba(34, 197, 94, 0.3) 10px, rgba(22, 163, 74, 0.18) 10px, rgba(22, 163, 74, 0.18) 20px),
+                linear-gradient(180deg, #166534 0%, #14532D 100%);
+        }
+        .floor-banana {
+            background:
+                repeating-linear-gradient(-45deg, rgba(250, 204, 21, 0.35) 0px, rgba(250, 204, 21, 0.35) 12px, rgba(202, 138, 4, 0.2) 12px, rgba(202, 138, 4, 0.2) 24px),
+                linear-gradient(180deg, #CA8A04 0%, #854D0E 100%);
+        }
+        .floor-mosaic {
+            background:
+                conic-gradient(from 45deg, #FEF9C3 0 90deg, #BBF7D0 90deg 180deg, #FDE68A 180deg 270deg, #86EFAC 270deg 360deg);
+            background-size: 40px 40px;
+        }
+
+        /* ป้องกันหน้าจอเลื่อนระหว่างลากตะกร้าบนมือถือ */
+        #banana-catch-canvas {
+            touch-action: none;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* การ์ดสมุดนิทานเนื้อเรื่อง */
+        .story-card {
+            background: linear-gradient(145deg, #FFFBEB 0%, #FEF9C3 60%, #ECFDF5 100%);
+        }
     </style>
 </head>
 <body class="relative">
@@ -219,11 +295,14 @@
                 <!-- โบนัสราคาขายตามเลเวล -->
                 <div class="hidden md:flex items-center gap-1 bg-green-100 border border-green-400 px-2.5 py-1 rounded-xl text-xs font-bold text-green-800" title="โบนัสราคาขายตามเลเวลของคุณ">
                     <span>📈 โบนัส:</span>
-                    <span id="header-price-bonus">+0%</span>
+                    <span id="header-bonus-pct" class="font-black text-emerald-700">+0%</span>
                 </div>
 
-                <!-- ปุ่มเปิด/ปิดเสียง & ออกจากระบบ -->
+                <!-- ปุ่มบัญชี (เปลี่ยนรหัสผ่าน/คำถามกันลืม), เปิด/ปิดเสียง & ออกจากระบบ -->
                 <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="openAccountModal()" title="จัดการบัญชีและเปลี่ยนรหัสผ่าน" class="px-2.5 py-1.5 rounded-xl bg-green-100 hover:bg-green-200 text-green-900 border border-green-400 text-xs font-bold transition">
+                        🔐 บัญชี
+                    </button>
                     <button type="button" id="btn-toggle-sound" onclick="toggleSound()" title="เปิด/ปิดเสียง" class="p-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-sm font-bold transition">
                         🔊
                     </button>
@@ -238,7 +317,7 @@
     <!-- ==================== หน้าเข้าเกม (AUTH SCREEN: เข้าสู่ระบบ / สร้างบัญชี) ==================== -->
     <main id="auth-screen" class="relative z-10 max-w-4xl mx-auto px-4 pt-4 pb-16 flex flex-col items-center justify-center min-h-[82vh]">
         <div class="w-full bg-white/95 backdrop-blur-md border-4 border-green-600 rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
-            
+
             <!-- ฝั่งซ้าย: ภาพแนะนำเกมและพรีวิวตัวละครชาวสวน -->
             <div class="md:col-span-5 bg-gradient-to-b from-yellow-300 via-yellow-200 to-green-200 p-6 flex flex-col items-center justify-between text-center border-b-4 md:border-b-0 md:border-r-4 border-green-600">
                 <div>
@@ -267,8 +346,8 @@
                     <div class="font-bold text-green-800">✨ ไฮไลต์ความสนุก:</div>
                     <div>🌱 ปลดล็อกพันธุ์กล้วย 7 ชนิดตามเลเวล</div>
                     <div>🏭 โรงแปรรูปกล้วย 7 เมนูยอดฮิต</div>
-                    <div>💰 ยิ่งเลเวลสูง ยิ่งขายได้ราคาแพงขึ้น!</div>
-                    <div>☁️ เชื่อมต่อฐานข้อมูลออนไลน์อัตโนมัติ</div>
+                    <div>🏡 โหมดตกแต่งบ้าน + มินิเกมรับกล้วย</div>
+                    <div>📖 เนื้อเรื่อง 5 บท + เชื่อมฐานข้อมูลอัตโนมัติ</div>
                 </div>
             </div>
 
@@ -296,6 +375,12 @@
                         <label for="login-password" class="block text-sm font-bold text-green-900 mb-1">รหัสผ่าน (Password)</label>
                         <input type="password" id="login-password" required autocomplete="current-password" placeholder="กรอกรหัสผ่าน..."
                                class="w-full px-4 py-3 rounded-xl border-2 border-green-300 focus:border-green-600 focus:outline-none bg-yellow-50/50 text-base">
+                        <div class="flex justify-end mt-1.5">
+                            <button type="button" onclick="openForgotPasswordModal()"
+                                    class="text-xs sm:text-sm font-bold text-amber-700 hover:text-green-800 underline underline-offset-2 transition">
+                                🔑 ลืมรหัสผ่าน? กู้คืนบัญชีที่นี่
+                            </button>
+                        </div>
                     </div>
 
                     <div id="login-error" class="hidden text-sm font-semibold text-red-600 bg-red-50 border border-red-300 rounded-xl px-3 py-2"></div>
@@ -337,6 +422,13 @@
                             </label>
                         </div>
                     </div>
+                    <div>
+                        <label for="reg-recovery" class="block text-sm font-bold text-green-900 mb-1">
+                            คำตอบกันลืม <span class="text-xs font-normal text-green-700">(เช่น สีที่ชอบ หรือเลขลับ 4 ตัว สำหรับกู้คืนรหัสผ่าน)</span>
+                        </label>
+                        <input type="text" id="reg-recovery" maxlength="40" placeholder="เช่น กล้วยหอม หรือ 1234 (แนะนำให้กรอก)"
+                               class="w-full px-4 py-2.5 rounded-xl border-2 border-green-300 focus:border-green-600 focus:outline-none bg-yellow-50/50 text-sm sm:text-base">
+                    </div>
 
                     <div id="reg-error" class="hidden text-sm font-semibold text-red-600 bg-red-50 border border-red-300 rounded-xl px-3 py-2"></div>
 
@@ -351,50 +443,65 @@
 
     <!-- ==================== หน้าเล่นเกมหลัก (MAIN GAME SCREEN) ==================== -->
     <main id="game-screen" class="hidden relative z-10 max-w-6xl mx-auto px-3 sm:px-6 pt-2 pb-20 space-y-5">
-        
+
         <!-- แถบควบคุมด่วน: รับเมล็ดกล้วยฟรี & เลือกเมล็ดพันธุ์ที่จะปลูก -->
         <section class="bg-white/90 backdrop-blur-md border-4 border-green-600 rounded-3xl p-4 shadow-lg flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
-            
             <!-- ปุ่มรับเมล็ดกล้วยฟรี -->
-            <div class="flex items-center gap-3 bg-gradient-to-r from-yellow-100 to-amber-100 border-2 border-amber-400 rounded-2xl p-3">
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 bg-gradient-to-r from-yellow-100 to-amber-100 border-2 border-amber-400 rounded-2xl p-3 shrink-0">
                 <div class="text-3xl sm:text-4xl">🎁</div>
-                <div class="flex-1">
+                <div class="flex-1 min-w-[140px]">
                     <div class="font-extrabold text-amber-950 text-sm sm:text-base">จุดแจกเมล็ดพันธุ์ฟรี!</div>
                     <div class="text-xs text-amber-800">รับเมล็ดกล้วยน้ำว้าฟรี +2 เมล็ด</div>
                 </div>
                 <button type="button" id="btn-free-seed" onclick="claimFreeSeed()"
-                        class="btn-game bg-yellow-400 hover:bg-yellow-300 text-green-950 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl border-2 border-green-700 whitespace-nowrap">
+                        class="btn-game bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500 text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl border-2 border-green-800 whitespace-nowrap">
                     🌱 รับเมล็ดฟรี
                 </button>
             </div>
 
-            <!-- แถบเลือกเมล็ดพันธุ์สำหรับปลูกในแปลง -->
-            <div class="flex-1 bg-green-50/90 border-2 border-green-300 rounded-2xl p-3">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <span class="text-xs sm:text-sm font-extrabold text-green-900">🌱 เลือกเมล็ดพันธุ์ในกระเป๋า (คลิกเลือกแล้วกดปลูกลงแปลง):</span>
-                    <span id="selected-seed-label" class="text-xs font-bold text-green-700 bg-green-200 px-2.5 py-0.5 rounded-full">กำลังเลือก: กล้วยน้ำว้า</span>
+            <!-- แถบเลือกเมล็ดพันธุ์ที่ต้องการปลูก -->
+            <div class="flex-1 min-w-0">
+                <div class="text-xs font-bold text-green-900 mb-1.5 flex items-center justify-between gap-2">
+                    <span>🌱 เลือกเมล็ดพันธุ์สำหรับปลูกลงแปลงว่าง:</span>
+                    <span id="selected-seed-summary" class="text-amber-700 font-extrabold"></span>
                 </div>
-                <div id="seed-selector-list" class="flex flex-wrap gap-2"></div>
+                <div id="seed-selector-bar" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
             </div>
         </section>
 
-        <!-- แถบเมนูหลัก 3 โซน -->
-        <nav class="grid grid-cols-3 gap-2 sm:gap-3 bg-green-800/95 p-2 rounded-2xl shadow-lg border-2 border-green-950">
+        <!-- แถบเมนูหลัก 6 โซน -->
+        <nav class="grid grid-cols-3 sm:grid-cols-6 gap-2 bg-green-800/95 p-2 rounded-2xl shadow-lg border-2 border-green-950">
             <button type="button" id="nav-farm" onclick="switchGameTab('farm')"
-                    class="py-2.5 sm:py-3 px-2 rounded-xl font-extrabold text-xs sm:text-base flex items-center justify-center gap-1.5 transition bg-yellow-400 text-green-950 shadow">
-                <span>🌴</span>
-                <span>แปลงปลูกกล้วย</span>
+                    class="relative py-2.5 px-1.5 rounded-xl font-extrabold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 transition bg-yellow-400 text-green-950 shadow">
+                <span class="text-base">🌴</span>
+                <span>แปลงปลูก</span>
             </button>
             <button type="button" id="nav-market" onclick="switchGameTab('market')"
-                    class="py-2.5 sm:py-3 px-2 rounded-xl font-extrabold text-xs sm:text-base flex items-center justify-center gap-1.5 transition text-yellow-100 hover:bg-green-700">
-                <span>🏪</span>
-                <span>ตลาด & เมล็ดพันธุ์</span>
-                <span id="badge-banana-count" class="bg-yellow-400 text-green-950 text-xs font-black px-2 py-0.5 rounded-full">0</span>
+                    class="relative py-2.5 px-1.5 rounded-xl font-extrabold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 transition text-yellow-100 hover:bg-green-700">
+                <span class="text-base">🏪</span>
+                <span>ตลาด</span>
+                <span id="badge-banana-count" class="bg-yellow-400 text-green-950 text-[11px] font-black px-1.5 py-0.5 rounded-full leading-none">0</span>
             </button>
             <button type="button" id="nav-factory" onclick="switchGameTab('factory')"
-                    class="py-2.5 sm:py-3 px-2 rounded-xl font-extrabold text-xs sm:text-base flex items-center justify-center gap-1.5 transition text-yellow-100 hover:bg-green-700">
-                <span>🏭</span>
-                <span>โรงแปรรูปกล้วย</span>
+                    class="relative py-2.5 px-1.5 rounded-xl font-extrabold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 transition text-yellow-100 hover:bg-green-700">
+                <span class="text-base">🏭</span>
+                <span>แปรรูป</span>
+            </button>
+            <button type="button" id="nav-house" onclick="switchGameTab('house')"
+                    class="relative py-2.5 px-1.5 rounded-xl font-extrabold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 transition text-yellow-100 hover:bg-green-700">
+                <span class="text-base">🏡</span>
+                <span>แต่งบ้าน</span>
+            </button>
+            <button type="button" id="nav-minigame" onclick="switchGameTab('minigame')"
+                    class="relative py-2.5 px-1.5 rounded-xl font-extrabold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 transition text-yellow-100 hover:bg-green-700">
+                <span class="text-base">🧺</span>
+                <span>รับกล้วย</span>
+            </button>
+            <button type="button" id="nav-story" onclick="switchGameTab('story')"
+                    class="relative py-2.5 px-1.5 rounded-xl font-extrabold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 transition text-yellow-100 hover:bg-green-700">
+                <span class="text-base">📖</span>
+                <span>เนื้อเรื่อง</span>
+                <span id="badge-story-unclaimed" class="hidden absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-yellow-300 ring-2 ring-red-500 animate-ping"></span>
             </button>
         </nav>
 
@@ -468,12 +575,148 @@
                 <div id="processing-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
             </div>
         </section>
+
+        <!-- ==================== โซนที่ 4: โหมดตกแต่งบ้าน (COZY HOUSE DECOR) ==================== -->
+        <section id="view-house" class="hidden space-y-5">
+            <div class="bg-white/95 backdrop-blur-md border-4 border-green-600 rounded-3xl p-4 sm:p-6 shadow-xl space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-green-950">🏡 บ้านสวนแสนอบอุ่นของฉัน</h2>
+                        <p class="text-xs sm:text-sm text-green-800">ซื้อเฟอร์นิเจอร์และของตกแต่งมาจัดบ้านในฝัน! ยิ่งบ้านสวย ยิ่งได้โบนัส <strong>EXP</strong> เพิ่มขึ้นทุกกิจกรรม</p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-gradient-to-r from-yellow-100 to-green-100 border-2 border-green-500 rounded-2xl px-4 py-2">
+                        <span class="text-2xl">✨</span>
+                        <div class="text-right">
+                            <div class="text-[11px] font-bold text-green-900">คะแนนความน่าอยู่</div>
+                            <div id="house-comfort-badge" class="text-sm sm:text-base font-black text-amber-800">0 แต้ม (+0% EXP)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ฉากบ้านแบบโต้ตอบสด -->
+                <div id="house-preview-stage" class="relative w-full h-72 sm:h-80 md:h-96 rounded-3xl border-4 border-amber-700 overflow-hidden shadow-inner select-none"></div>
+
+                <!-- ตัวกรองหมวดหมู่ของตกแต่ง -->
+                <div class="flex flex-wrap gap-2" id="house-category-tabs">
+                    <button type="button" onclick="filterHouseCategory('all')" data-cat="all" class="house-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 bg-green-600 text-white border-green-800">ทั้งหมด</button>
+                    <button type="button" onclick="filterHouseCategory('wall')" data-cat="wall" class="house-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 bg-white text-green-900 border-green-300">ผนังบ้าน</button>
+                    <button type="button" onclick="filterHouseCategory('floor')" data-cat="floor" class="house-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 bg-white text-green-900 border-green-300">พื้น & พรม</button>
+                    <button type="button" onclick="filterHouseCategory('furniture')" data-cat="furniture" class="house-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 bg-white text-green-900 border-green-300">เฟอร์นิเจอร์</button>
+                    <button type="button" onclick="filterHouseCategory('decor')" data-cat="decor" class="house-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 bg-white text-green-900 border-green-300">ของตกแต่ง & สัตว์เลี้ยง</button>
+                </div>
+
+                <!-- ร้านค้า / คลังของตกแต่งบ้าน -->
+                <div id="house-decor-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></div>
+            </div>
+        </section>
+
+        <!-- ==================== โซนที่ 5: มินิเกมควบคุมตะกร้าเก็บกล้วยที่หล่นจากฟ้า ==================== -->
+        <section id="view-minigame" class="hidden space-y-4">
+            <div class="bg-white/95 backdrop-blur-md border-4 border-amber-500 rounded-3xl p-4 sm:p-6 shadow-xl space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-green-950">🧺 ภารกิจรับกล้วยหล่นจากฟ้า!</h2>
+                        <p class="text-xs sm:text-sm text-green-800">ขยับตะกร้ารับกล้วยสุกเพื่อสะสม <strong>เหรียญและ EXP</strong> (ใช้ปุ่ม ←/→, A/D, ลากเมาส์ หรือสัมผัสหน้าจอ) หลบก้อนหินและด้วงด้วยนะ!</p>
+                    </div>
+                    <div class="bg-yellow-100 border-2 border-amber-400 rounded-2xl px-4 py-2 text-right">
+                        <div class="text-[11px] font-bold text-amber-800">🏆 คะแนนสูงสุดของคุณ</div>
+                        <div id="minigame-high-score" class="text-lg font-black text-green-900">0 คะแนน</div>
+                    </div>
+                </div>
+
+                <!-- แถบสถานะเกมด้านบนแคนวาส -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-3xl mx-auto">
+                    <div class="bg-yellow-50 border-2 border-amber-300 rounded-2xl px-3 py-2 text-center">
+                        <div class="text-[11px] font-bold text-amber-800">⭐ คะแนน</div>
+                        <div id="mg-hud-score" class="text-base sm:text-lg font-black text-green-950">0</div>
+                    </div>
+                    <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl px-3 py-2 text-center">
+                        <div class="text-[11px] font-bold text-sky-800">⏱️ เวลา</div>
+                        <div id="mg-hud-time" class="text-base sm:text-lg font-black text-sky-900">45 วิ</div>
+                    </div>
+                    <div class="bg-rose-50 border-2 border-rose-300 rounded-2xl px-3 py-2 text-center">
+                        <div class="text-[11px] font-bold text-rose-800">❤️ พลังชีวิต</div>
+                        <div id="mg-hud-hearts" class="text-base sm:text-lg font-black">❤️❤️❤️</div>
+                    </div>
+                    <div class="bg-green-50 border-2 border-green-300 rounded-2xl px-3 py-2 text-center">
+                        <div class="text-[11px] font-bold text-green-800">🔥 คอมโบ</div>
+                        <div id="mg-hud-combo" class="text-base sm:text-lg font-black text-emerald-700">x1</div>
+                    </div>
+                </div>
+
+                <!-- พื้นที่แคนวาส (Responsive ปรับขนาดด้วย JS ตามหน้าจอ) -->
+                <div id="minigame-canvas-wrap" class="relative w-full max-w-3xl mx-auto h-[340px] sm:h-[400px] md:h-[430px] rounded-3xl border-4 border-green-700 overflow-hidden shadow-2xl bg-sky-200 select-none">
+                    <canvas id="banana-catch-canvas"></canvas>
+
+                    <!-- โอเวอร์เลย์เริ่มเกม / สรุปผลหลังจบเกม -->
+                    <div id="minigame-overlay" class="absolute inset-0 bg-green-950/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+                        <div id="minigame-overlay-card" class="bg-white/95 border-4 border-yellow-400 rounded-3xl p-5 sm:p-6 max-w-sm w-full text-center shadow-2xl space-y-3">
+                            <div class="text-4xl">🧺🍌</div>
+                            <h3 class="text-xl font-extrabold text-green-950">พร้อมรับกล้วยแล้วหรือยัง?</h3>
+                            <p class="text-xs sm:text-sm text-green-800">
+                                🍌 น้ำว้า +10 • ✨ หอมทอง +25 • 🌟 ทองคำ +60<br>
+                                ⏰ นาฬิกาใบตอง +5 วิ • 🪨 หิน / 🪲 ด้วง (-1 ❤️)
+                            </p>
+                            <button type="button" onclick="startMinigame()"
+                                    class="w-full btn-game bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-green-950 font-extrabold text-base py-3 rounded-2xl border-2 border-green-800">
+                                ▶️ เริ่มเล่นเลย!
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ปุ่มควบคุมอยู่นอกแคนวาส (เหมาะสำหรับมือถือและแท็บเล็ต) -->
+                <div class="max-w-3xl mx-auto pt-1 flex flex-wrap items-center justify-center gap-3">
+                    <button type="button" id="mg-btn-left"
+                            class="btn-game flex-1 sm:flex-none sm:w-36 bg-green-600 hover:bg-green-500 text-white font-extrabold text-base py-3.5 px-5 rounded-2xl border-2 border-green-900 select-none">
+                        ⬅️ ซ้าย
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="mg-btn-pause" onclick="togglePauseMinigame()" disabled
+                                class="btn-game bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold text-sm py-3 px-4 rounded-2xl border-2 border-amber-500">
+                            ⏸️ พักเกม
+                        </button>
+                        <button type="button" onclick="startMinigame()"
+                                class="btn-game bg-yellow-400 hover:bg-yellow-300 text-green-950 font-bold text-sm py-3 px-4 rounded-2xl border-2 border-green-700">
+                            🔄 เริ่มใหม่
+                        </button>
+                    </div>
+                    <button type="button" id="mg-btn-right"
+                            class="btn-game flex-1 sm:flex-none sm:w-36 bg-green-600 hover:bg-green-500 text-white font-extrabold text-base py-3.5 px-5 rounded-2xl border-2 border-green-900 select-none">
+                        ขวา ➡️
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== โซนที่ 6: เนื้อเรื่องเกม (STORY CHAPTERS) ==================== -->
+        <section id="view-story" class="hidden space-y-5">
+            <div class="bg-white/95 backdrop-blur-md border-4 border-green-600 rounded-3xl p-4 sm:p-6 shadow-xl space-y-5">
+                <div class="story-card border-2 border-amber-400 rounded-3xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-block bg-green-700 text-yellow-300 text-xs font-bold px-3 py-1 rounded-full mb-1.5">
+                            📖 สมุดบันทึกสวนกล้วยของอะตอม
+                        </span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-green-950">ตำนานสวนเก่ากับความฝันกล้วยทองคำ</h2>
+                        <p class="text-xs sm:text-sm text-green-900 mt-1">
+                            ปลดล็อกบทเรื่องราวเมื่อคุณอัพเลเวล แปรรูปกล้วย ตกแต่งบ้าน และเล่นมินิเกม พร้อมรับของรางวัลพิเศษทุกบท!
+                        </p>
+                    </div>
+                    <div class="bg-white/90 border-2 border-green-500 rounded-2xl px-4 py-2.5 text-center shrink-0">
+                        <div class="text-[11px] font-bold text-green-800">ความคืบหน้าเนื้อเรื่อง</div>
+                        <div id="story-progress-text" class="text-xl font-black text-amber-700">1 / 5 บท</div>
+                    </div>
+                </div>
+
+                <div id="story-chapters-list" class="space-y-4"></div>
+            </div>
+        </section>
     </main>
 
-    <!-- ==================== MODAL ลับตรวจสอบฐานข้อมูล TURSO (ล็อกตายตัว เปลี่ยนแปลงไม่ได้) ==================== -->
+    <!-- ==================== MODAL ลับตรวจสอบฐานข้อมูล TURSO (ล็อกตายตัว + ดูรายชื่อผู้ใช้และรหัสได้ปกติ) ==================== -->
     <!-- เปิดได้โดยการกดคลิกที่โลโก้มุมซ้ายบนรัวๆ 5 ครั้งภายใน 2 วินาที -->
-    <div id="turso-secret-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white border-4 border-green-700 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4">
+    <div id="turso-secret-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white border-4 border-green-700 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4">
             <div class="flex items-start justify-between gap-2 border-b-2 border-green-100 pb-3">
                 <div class="flex items-center gap-2.5">
                     <div class="w-11 h-11 rounded-2xl bg-green-100 border-2 border-green-600 flex items-center justify-center text-2xl">
@@ -481,7 +724,7 @@
                     </div>
                     <div>
                         <h3 class="font-extrabold text-lg text-green-950 leading-tight">ระบบฐานข้อมูล Turso (โหมดล็อกถาวร)</h3>
-                        <p class="text-xs font-semibold text-amber-700">เชื่อมต่ออัตโนมัติ • ไม่สามารถแก้ไขค่าได้</p>
+                        <p class="text-xs font-semibold text-amber-700">รองรับ GitHub Pages • เชื่อมต่ออัตโนมัติ • ดูผู้ใช้และรหัสผ่านได้ปกติ</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeSecretDbModal()" class="p-1.5 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 font-bold text-xl leading-none">✕</button>
@@ -507,10 +750,7 @@
                         <span>Database URL</span>
                         <span class="text-[11px] font-bold bg-gray-200 text-gray-700 px-2 py-0.5 rounded-full">🔐 ล็อกถาวร</span>
                     </label>
-                    <input type="text"
-                           id="secret-db-url"
-                           readonly
-                           disabled
+                    <input type="text" id="secret-db-url" readonly disabled
                            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-gray-300 bg-gray-100 text-gray-700 text-xs sm:text-sm font-mono cursor-not-allowed select-all">
                 </div>
 
@@ -520,27 +760,18 @@
                         <span class="text-[11px] font-bold bg-gray-200 text-gray-700 px-2 py-0.5 rounded-full">🔐 ล็อกถาวร</span>
                     </label>
                     <div class="flex items-center gap-2">
-                        <input type="password"
-                               id="secret-db-token"
-                               readonly
-                               disabled
+                        <input type="password" id="secret-db-token" readonly disabled
                                class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-gray-300 bg-gray-100 text-gray-700 text-xs sm:text-sm font-mono cursor-not-allowed">
-                        <button type="button"
-                                id="btn-toggle-token-view"
-                                onclick="toggleSecretTokenVisibility()"
+                        <button type="button" id="btn-toggle-token-view" onclick="toggleSecretTokenVisibility()"
                                 class="px-3 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 text-xs font-bold whitespace-nowrap transition">
                             👁️ แสดง
                         </button>
                     </div>
                 </div>
-
-                <div class="bg-yellow-50 border border-amber-300 rounded-xl p-2.5 text-[11px] sm:text-xs text-amber-900">
-                    ℹ️ การเชื่อมต่อฐานข้อมูลนี้ถูกฝังค่าคงที่และล็อกไว้ในระบบ ผู้ใช้ไม่สามารถแก้ไข เปลี่ยนแปลง หรือล้างการตั้งค่าได้
-                </div>
             </div>
 
-            <!-- ปุ่มทดสอบการเชื่อมต่อ / ซิงค์ทันที / ปิดหน้าต่าง (ไม่มีปุ่มบันทึกแก้ไข URL/Token) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <!-- ปุ่มทดสอบการเชื่อมต่อ / ซิงค์ทันที -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <button type="button" id="btn-test-turso" onclick="testTursoConnectionFromModal()"
                         class="btn-game bg-green-600 hover:bg-green-500 text-white font-bold text-xs sm:text-sm py-2.5 rounded-xl border-2 border-green-800">
                     🔄 ทดสอบเชื่อมต่ออีกครั้ง
@@ -550,6 +781,42 @@
                     ☁️ ซิงค์ข้อมูลเกมตอนนี้
                 </button>
             </div>
+
+            <!-- ตารางดูรายชื่อผู้ใช้และรหัสผ่านแบบปกติจากฐานข้อมูล Turso -->
+            <div class="border-2 border-green-300 rounded-2xl p-3.5 bg-green-50/60 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h4 class="font-extrabold text-sm text-green-950">👥 รายชื่อผู้ใช้และรหัสผ่าน (ตาราง atom_banana_users)</h4>
+                        <p id="secret-users-source" class="text-[11px] font-semibold text-green-800">กดปุ่มรีเฟรชเพื่อดึงข้อมูลล่าสุด</p>
+                    </div>
+                    <button type="button" id="btn-refresh-users" onclick="loadAllUsersForSecretModal()"
+                            class="px-3 py-1.5 rounded-xl bg-green-700 hover:bg-green-600 text-white text-xs font-bold transition">
+                        🔍 ดึงรายชื่อผู้ใช้
+                    </button>
+                </div>
+                <div class="overflow-x-auto bg-white rounded-xl border border-green-200 max-h-56 overflow-y-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead class="bg-green-100 text-green-950 sticky top-0">
+                            <tr>
+                                <th class="px-3 py-2 font-extrabold border-b border-green-200">ชื่อผู้ใช้</th>
+                                <th class="px-3 py-2 font-extrabold border-b border-green-200">รหัสผ่าน</th>
+                                <th class="px-2 py-2 font-extrabold border-b border-green-200 text-center">เพศ</th>
+                                <th class="px-2 py-2 font-extrabold border-b border-green-200 text-center">Lv.</th>
+                                <th class="px-3 py-2 font-extrabold border-b border-green-200 text-right">เหรียญ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="secret-users-tbody">
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-gray-500">ยังไม่ได้โหลดข้อมูล</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="bg-amber-50 border border-amber-300 rounded-xl p-2 text-[11px] text-amber-900">
+                    ⚠️ <strong>คำแนะนำความปลอดภัย (GitHub สาธารณะ):</strong> รหัสผ่านเก็บเป็นข้อความปกติตามที่คุณกำหนดเพื่อให้เปิดดูได้ใน Turso ดังนั้นแนะนำให้ผู้เล่นใช้รหัสผ่านเฉพาะสำหรับเกมนี้เท่านั้น ไม่ควรใช้รหัสผ่านเดียวกับบัญชีจริงครับ
+                </div>
+            </div>
+
             <button type="button" onclick="closeSecretDbModal()"
                     class="w-full py-2.5 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-sm transition">
                 ปิดหน้าต่าง
@@ -566,6 +833,134 @@
             </div>
             <p id="process-modal-desc" class="text-sm text-green-800"></p>
             <div id="process-modal-options" class="space-y-2 max-h-64 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL จัดการบัญชี & เปลี่ยนรหัสผ่าน ==================== -->
+    <div id="account-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white border-4 border-green-600 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b-2 border-green-100 pb-3">
+                <h3 class="font-extrabold text-lg text-green-950">🔐 บัญชี & เปลี่ยนรหัสผ่าน</h3>
+                <button type="button" onclick="closeAccountModal()" class="text-gray-400 hover:text-gray-700 font-bold text-xl">✕</button>
+            </div>
+
+            <div class="flex items-center gap-3 bg-green-50 border-2 border-green-200 rounded-2xl p-3">
+                <div id="account-modal-avatar" class="w-14 h-14 rounded-full bg-yellow-100 border-2 border-green-600 overflow-hidden shrink-0"></div>
+                <div class="text-xs sm:text-sm space-y-0.5">
+                    <div id="account-modal-name" class="font-extrabold text-green-950 text-base">ผู้เล่น</div>
+                    <div id="account-modal-meta" class="text-green-800 font-semibold">Lv.1 • เพศชาย</div>
+                    <div id="account-modal-stats" class="text-amber-700 font-bold">คะแนนรับกล้วยสูงสุด: 0</div>
+                </div>
+            </div>
+
+            <!-- ฟอร์มเปลี่ยนรหัสผ่าน -->
+            <form onsubmit="handleChangePassword(event)" class="space-y-3 border-t-2 border-green-100 pt-3">
+                <h4 class="font-extrabold text-sm text-green-950">🔄 เปลี่ยนรหัสผ่าน</h4>
+                <div>
+                    <label for="chg-old-pass" class="block text-xs font-bold text-green-900 mb-1">รหัสผ่านปัจจุบัน</label>
+                    <input type="password" id="chg-old-pass" required placeholder="กรอกรหัสผ่านเดิม..."
+                           class="w-full px-3.5 py-2 rounded-xl border-2 border-green-300 focus:border-green-600 focus:outline-none text-sm">
+                </div>
+                <div>
+                    <label for="chg-new-pass" class="block text-xs font-bold text-green-900 mb-1">รหัสผ่านใหม่ (อย่างน้อย 3 ตัวอักษร)</label>
+                    <input type="password" id="chg-new-pass" required minlength="3" placeholder="กรอกรหัสผ่านใหม่..."
+                           class="w-full px-3.5 py-2 rounded-xl border-2 border-green-300 focus:border-green-600 focus:outline-none text-sm">
+                </div>
+                <div>
+                    <label for="chg-confirm-pass" class="block text-xs font-bold text-green-900 mb-1">ยืนยันรหัสผ่านใหม่</label>
+                    <input type="password" id="chg-confirm-pass" required minlength="3" placeholder="กรอกรหัสผ่านใหม่อีกครั้ง..."
+                           class="w-full px-3.5 py-2 rounded-xl border-2 border-green-300 focus:border-green-600 focus:outline-none text-sm">
+                </div>
+                <div id="chg-pass-msg" class="hidden text-xs font-bold rounded-xl px-3 py-2 border"></div>
+                <button type="submit" id="btn-chg-pass"
+                        class="w-full btn-game bg-green-600 hover:bg-green-500 text-white font-extrabold text-sm py-2.5 rounded-xl border-2 border-green-800">
+                    💾 บันทึกรหัสผ่านใหม่
+                </button>
+            </form>
+
+            <!-- ฟอร์มตั้ง/แก้ไขคำตอบกันลืม -->
+            <form onsubmit="handleUpdateRecovery(event)" class="space-y-2.5 border-t-2 border-green-100 pt-3">
+                <h4 class="font-extrabold text-sm text-green-950">🛟 คำตอบกันลืม (สำหรับกู้คืนบัญชี)</h4>
+                <input type="text" id="chg-recovery-input" maxlength="40" placeholder="เช่น กล้วยหอม หรือรหัสลับ 4 ตัว"
+                       class="w-full px-3.5 py-2 rounded-xl border-2 border-amber-300 focus:border-amber-500 focus:outline-none text-sm bg-yellow-50/50">
+                <button type="submit"
+                        class="w-full btn-game bg-yellow-400 hover:bg-yellow-300 text-green-950 font-extrabold text-xs sm:text-sm py-2 rounded-xl border-2 border-amber-600">
+                    บันทึกคำตอบกันลืม
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL ลืมรหัสผ่าน (กู้คืนบัญชี) ==================== -->
+    <div id="forgot-password-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white border-4 border-amber-500 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b-2 border-amber-100 pb-3">
+                <h3 class="font-extrabold text-lg text-amber-950">🔑 ลืมรหัสผ่าน / ตั้งรหัสใหม่</h3>
+                <button type="button" onclick="closeForgotPasswordModal()" class="text-gray-400 hover:text-gray-700 font-bold text-xl">✕</button>
+            </div>
+            <p class="text-xs sm:text-sm text-green-900">
+                กรอกชื่อผู้ใช้ เพศตัวละคร และคำตอบกันลืม (ถ้าเคยตั้งไว้) เพื่อรีเซ็ตเป็นรหัสผ่านใหม่ทันทีครับ
+            </p>
+            <form onsubmit="handleForgotPassword(event)" class="space-y-3">
+                <div>
+                    <label for="forgot-username" class="block text-xs font-bold text-green-900 mb-1">ชื่อผู้ใช้ (Username)</label>
+                    <input type="text" id="forgot-username" required placeholder="กรอกชื่อผู้ใช้ของคุณ..."
+                           class="w-full px-3.5 py-2.5 rounded-xl border-2 border-green-300 focus:border-green-600 focus:outline-none text-sm">
+                </div>
+                <div>
+                    <span class="block text-xs font-bold text-green-900 mb-1">เพศที่เลือกตอนสมัคร</span>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="forgot-gender" value="male" checked class="peer sr-only">
+                            <div class="py-2 rounded-xl border-2 border-gray-300 peer-checked:border-green-600 peer-checked:bg-green-50 text-center text-xs sm:text-sm font-bold">👦 เพศชาย</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="forgot-gender" value="female" class="peer sr-only">
+                            <div class="py-2 rounded-xl border-2 border-gray-300 peer-checked:border-pink-500 peer-checked:bg-pink-50 text-center text-xs sm:text-sm font-bold">👧 เพศหญิง</div>
+                        </label>
+                    </div>
+                </div>
+                <div>
+                    <label for="forgot-recovery" class="block text-xs font-bold text-green-900 mb-1">คำตอบกันลืม <span class="font-normal text-gray-500">(ถ้าบัญชีเคยตั้งไว้)</span></label>
+                    <input type="text" id="forgot-recovery" maxlength="40" placeholder="เว้นว่างได้หากบัญชีเก่าไม่เคยตั้งไว้"
+                           class="w-full px-3.5 py-2.5 rounded-xl border-2 border-amber-300 focus:border-amber-500 focus:outline-none text-sm bg-yellow-50/50">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label for="forgot-new-pass" class="block text-xs font-bold text-green-900 mb-1">รหัสผ่านใหม่</label>
+                        <input type="password" id="forgot-new-pass" required minlength="3" placeholder="อย่างน้อย 3 ตัว"
+                               class="w-full px-3.5 py-2 rounded-xl border-2 border-green-300 focus:border-green-600 focus:outline-none text-sm">
+                    </div>
+                    <div>
+                        <label for="forgot-confirm-pass" class="block text-xs font-bold text-green-900 mb-1">ยืนยันรหัสใหม่</label>
+                        <input type="password" id="forgot-confirm-pass" required minlength="3" placeholder="พิมพ์ซ้ำอีกครั้ง"
+                               class="w-full px-3.5 py-2 rounded-xl border-2 border-green-300 focus:border-green-600 focus:outline-none text-sm">
+                    </div>
+                </div>
+                <div id="forgot-msg" class="hidden text-xs font-bold rounded-xl px-3 py-2 border"></div>
+                <button type="submit" id="btn-forgot-submit"
+                        class="w-full btn-game bg-gradient-to-r from-yellow-400 to-amber-500 text-green-950 font-extrabold text-sm py-3 rounded-2xl border-2 border-amber-700">
+                    🔓 ตั้งรหัสผ่านใหม่
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL เปิดฉากเนื้อเรื่อง (แสดงครั้งแรกเมื่อสมัครใหม่) ==================== -->
+    <div id="story-intro-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="story-card border-4 border-green-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl text-center space-y-4">
+            <div class="text-5xl">📜🍌🏡</div>
+            <span class="inline-block bg-green-700 text-yellow-300 text-xs font-bold px-3 py-1 rounded-full">บทนำ: สวนกล้วยของอะตอม</span>
+            <h3 class="text-2xl font-extrabold text-green-950">จดหมายจากคุณตาแห่งสวนเก่า</h3>
+            <p class="text-sm text-green-900 leading-relaxed text-left bg-white/80 p-4 rounded-2xl border border-amber-300">
+                “หลานรัก... สวนกล้วยเล็กๆ ท้ายหมู่บ้านหลังนี้เคยเต็มไปด้วยกลิ่นหอมของ<strong>กล้วยทองคำอะตอม</strong>ในตำนาน
+                ตาขอมอบเมล็ดกล้วยน้ำว้าชุดสุดท้ายกับบ้านไม้หลังนี้ให้หลานดูแล ช่วยฟื้นฟูสวน สร้างโรงแปรรูป ตกแต่งบ้านให้กลับมามีชีวิตชีวา
+                และสนุกกับฤดูกล้วยหล่นประจำหมู่บ้านด้วยนะ!”
+            </p>
+            <button type="button" onclick="closeStoryIntroModal()"
+                    class="w-full btn-game bg-gradient-to-r from-green-500 to-emerald-600 text-white font-extrabold text-base py-3 rounded-2xl border-2 border-green-900">
+                🌟 รับภารกิจและเริ่มทำสวนเลย!
+            </button>
         </div>
     </div>
 
@@ -687,60 +1082,139 @@
                 desc: 'ชุบแป้งงากรอบนอกนุ่มใน กลิ่นหอมชวนซื้อ'
             },
             {
-                id: 'buatchee',
+                id: 'buatchi',
                 name: 'กล้วยบวชชี',
-                toolName: 'หม้อต้มกะทิหอมมัน',
+                toolName: 'หม้อต้มกะทิใบเตยหอม',
                 icon: '🥣',
                 toolCost: 350,
                 bananaRequired: 4,
-                baseSellPrice: 140,
+                baseSellPrice: 150,
                 exp: 48,
-                desc: 'ขนมไทยรสหวานมันกะทิสด ขายได้ราคาสูงขึ้น'
+                desc: 'ขนมไทยกะทิเข้มข้นหวานมัน ขายดีทุกวัย'
             },
             {
                 id: 'dried',
                 name: 'กล้วยตาก',
-                toolName: 'โดมตากพลังงานแสงอาทิตย์',
+                toolName: 'โดมพลังงานแสงอาทิตย์',
                 icon: '☀️',
-                toolCost: 600,
+                toolCost: 580,
                 bananaRequired: 5,
-                baseSellPrice: 210,
+                baseSellPrice: 235,
                 exp: 65,
-                desc: 'ตากแดดสะอาด หนึบหวานธรรมชาติ เก็บได้นาน'
+                desc: 'ตากแดดธรรมชาติสะอาดหวานฉ่ำ เก็บได้นาน'
             },
             {
-                id: 'guan',
+                id: 'paste',
                 name: 'กล้วยกวน',
                 toolName: 'กระทะทองเหลืองกวนอัตโนมัติ',
                 icon: '🍯',
-                toolCost: 950,
+                toolCost: 900,
                 bananaRequired: 6,
-                baseSellPrice: 310,
-                exp: 90,
-                desc: 'กวนเคี่ยวจนเหนียวนุ่มหอมกลิ่นน้ำตาลมะพร้าว'
+                baseSellPrice: 350,
+                exp: 88,
+                desc: 'เคี่ยวจนเหนียวนุ่มหอมน้ำผึ้ง ของฝากระดับพรีเมียม'
             },
             {
                 id: 'cake',
                 name: 'เค้กกล้วยหอม',
-                toolName: 'เตาอบเบเกอรี่พรีเมียม',
+                toolName: 'เตาอบเบเกอรีระดับเชฟ',
                 icon: '🧁',
-                toolCost: 1500,
+                toolCost: 1400,
                 bananaRequired: 8,
-                baseSellPrice: 480,
-                exp: 130,
-                desc: 'เนื้อเค้กนุ่มฟูหอมกรุ่นจากเตา ขายดีสุดๆ'
+                baseSellPrice: 540,
+                exp: 120,
+                desc: 'เนื้อนุ่มฟูหอมเนยและกล้วยสุก กำไรสูงมาก'
             },
             {
                 id: 'milk',
                 name: 'นมกล้วย',
-                toolName: 'เครื่องปั่นนมสดอะตอม',
+                toolName: 'เครื่องปั่นและบรรจุขวดอัตโนมัติ',
                 icon: '🥛',
-                toolCost: 2400,
+                toolCost: 2200,
                 bananaRequired: 10,
-                baseSellPrice: 750,
-                exp: 180,
-                desc: 'เครื่องดื่มพรีเมียมสูตรพิเศษของอะตอม ราคาสูงสุด!'
+                baseSellPrice: 820,
+                exp: 165,
+                desc: 'เครื่องดื่มสุดฮิตหอมหวานละมุน ทำรายได้สูงสุดในโรงงาน!'
             }
+        ]);
+
+        // รายการเนื้อเรื่องเกม 5 บท (ปลดล็อกตามความก้าวหน้าและรับรางวัลได้)
+        const STORY_CHAPTERS = Object.freeze([
+            {
+                id: 'ch1',
+                number: 1,
+                icon: '📜',
+                title: 'บทที่ 1: มรดกสวนเก่าของคุณตา',
+                conditionText: 'เริ่มต้นการผจญภัย (Lv.1)',
+                text: 'เช้าวันแรกในสวนกล้วยท้ายหมู่บ้าน คุณถือเมล็ดกล้วยน้ำว้า 4 เมล็ดกับเงิน 50 เหรียญยืนมองแปลงดินว่างเปล่า 8 แปลง เสียงลมโชยผ่านใบตองราวกับกำลังอวยพรให้การเดินทางเริ่มต้นขึ้น...',
+                rewards: { coins: 30, exp: 20, seedId: 'namwa', seedQty: 2 }
+            },
+            {
+                id: 'ch2',
+                number: 2,
+                icon: '🍳',
+                title: 'บทที่ 2: กลิ่นหอมจากครัวแปรรูป',
+                conditionText: 'ซื้อเครื่องมือแปรรูปชิ้นแรก หรือ Lv.2',
+                text: 'เมื่อผลผลิตชุดแรกออกสู่ตลาด ชาวบ้านต่างติดใจในความหวานหอม คุณจึงตัดสินใจตั้งโรงแปรรูปเล็กๆ เพื่อเปลี่ยนกล้วยสดเป็นกล้วยฉาบ กล้วยทอด และขนมไทยที่สร้างรายได้งอกงาม!',
+                rewards: { coins: 80, exp: 40, seedId: 'khai', seedQty: 2 }
+            },
+            {
+                id: 'ch3',
+                number: 3,
+                icon: '🏡',
+                title: 'บทที่ 3: บ้านสวนในฝันแสนอบอุ่น',
+                conditionText: 'ซื้อของตกแต่งบ้านเพิ่มอย่างน้อย 1 ชิ้น หรือ Lv.3',
+                text: 'บ้านไม้เก่าค่อยๆ เปลี่ยนไปเมื่อคุณเลือกผนังใหม่ ปูพรมใบเตยสีเขียว และรับสัตว์เลี้ยงตัวน้อยมาอยู่เป็นเพื่อน ยามเย็นที่สวนแห่งนี้จึงเต็มไปด้วยเสียงหัวเราะและแสงไฟอบอุ่นจากโคมหวีกล้วย',
+                rewards: { coins: 120, exp: 60, seedId: 'homthong', seedQty: 2 }
+            },
+            {
+                id: 'ch4',
+                number: 4,
+                icon: '🧺',
+                title: 'บทที่ 4: เทศกาลกล้วยหล่นแห่งฤดูฝน',
+                conditionText: 'เล่นมินิเกมรับกล้วยอย่างน้อย 1 รอบ หรือ Lv.4',
+                text: 'ทุกครั้งที่ลมฝนพัดมา เหล่ากล้วยสุกบนยอดต้นสูงจะร่วงหล่นลงมาทั่วสวน ชาวสวนจึงแข่งขันกันถือตะกร้าหวายวิ่งรับกล้วยให้ไวที่สุด พร้อมหลบก้อนหินและเจ้าด้วงจอมป่วน!',
+                rewards: { coins: 180, exp: 90, seedId: 'lebmuenang', seedQty: 2 }
+            },
+            {
+                id: 'ch5',
+                number: 5,
+                icon: '👑',
+                title: 'บทที่ 5: ตำนานกล้วยทองคำอะตอม',
+                conditionText: 'ก้าวสู่ชาวสวนระดับตำนาน (Lv.7)',
+                text: 'ในที่สุดความพยายามก็ผลิดอกออกผล! กล้วยทองคำอะตอมเปล่งประกายเหลืองอร่ามท่ามกลางสวนเขียวขจี เรื่องราวสวนกล้วยของคุณกลายเป็นตำนานที่ผู้คนจากทั่วทุกสารทิศเดินทางมาเยี่ยมชม',
+                rewards: { coins: 500, exp: 200, seedId: 'gold', seedQty: 2 }
+            }
+        ]);
+
+        // รายการของตกแต่งบ้าน 4 หมวด (ผนัง, พื้น, เฟอร์นิเจอร์, ของตกแต่ง & สัตว์เลี้ยง)
+        const HOUSE_DECOR_ITEMS = Object.freeze([
+            // ผนังบ้าน (category: wall, slot: wall)
+            { id: 'wall_bamboo', name: 'ผนังไม้ไผ่ธรรมชาติ', icon: '🎋', category: 'wall', slot: 'wall', cost: 0, comfort: 10, cssClass: 'wall-bamboo', desc: 'ผนังไม้ไผ่ดั้งเดิมจากคุณตา' },
+            { id: 'wall_cream', name: 'ผนังสีครีมกล้วยหอม', icon: '🍦', category: 'wall', slot: 'wall', cost: 80, comfort: 25, cssClass: 'wall-cream', desc: 'สว่างสะอาดตา เพิ่มความอบอุ่นให้ห้อง' },
+            { id: 'wall_leaf', name: 'ผนังเขียวใบตองสด', icon: '🌿', category: 'wall', slot: 'wall', cost: 160, comfort: 40, cssClass: 'wall-leaf', desc: 'สดชื่นเหมือนพักผ่อนกลางสวนกล้วย' },
+            { id: 'wall_cafe', name: 'ผนังอิฐอบอุ่นสไตล์คาเฟ่', icon: '🧱', category: 'wall', slot: 'wall', cost: 280, comfort: 60, cssClass: 'wall-cafe', desc: 'เท่ละมุนเหมือนคาเฟ่ขนมกล้วยในเมือง' },
+
+            // พื้น & พรม (category: floor, slot: floor)
+            { id: 'floor_wood', name: 'พื้นไม้กระดาน', icon: '🪵', category: 'floor', slot: 'floor', cost: 0, comfort: 10, cssClass: 'floor-wood', desc: 'พื้นไม้เรียบง่ายแข็งแรง' },
+            { id: 'floor_pandan', name: 'พรมสานใบเตยสีเขียว', icon: '🟩', category: 'floor', slot: 'floor', cost: 90, comfort: 25, cssClass: 'floor-pandan', desc: 'หอมกลิ่นธรรมชาติ นุ่มสบายเท้า' },
+            { id: 'floor_banana', name: 'พรมเหลืองลายกล้วยสุก', icon: '🟨', category: 'floor', slot: 'floor', cost: 180, comfort: 40, cssClass: 'floor-banana', desc: 'สีสันสดใสเข้าธีมสวนกล้วยสุดๆ' },
+            { id: 'floor_mosaic', name: 'กระเบื้องโมเสกลายสวน', icon: '💠', category: 'floor', slot: 'floor', cost: 320, comfort: 65, cssClass: 'floor-mosaic', desc: 'ลวดลายประณีตสะท้อนแสงแดดสวยงาม' },
+
+            // เฟอร์นิเจอร์ (category: furniture)
+            { id: 'furn_rattan_desk', name: 'โต๊ะไม้หวายสาน', icon: '🪑', category: 'furniture', slot: 'furniture_left', cost: 120, comfort: 25, desc: 'มุมวางสมุดบัญชีและจดบันทึกสวน' },
+            { id: 'furn_green_sofa', name: 'โซฟาเบาะนุ่มสีใบตอง', icon: '🛋️', category: 'furniture', slot: 'furniture_left', cost: 260, comfort: 50, desc: 'นั่งพักจิบชากล้วยหลังรดน้ำเสร็จ' },
+            { id: 'furn_cozy_bed', name: 'เตียงไม้แสนสบาย', icon: '🛏️', category: 'furniture', slot: 'furniture_left', cost: 420, comfort: 75, desc: 'หลับฝันดีถึงต้นกล้วยทองคำ' },
+            { id: 'furn_tea_table', name: 'โต๊ะน้ำชากล้วยเชื่อม', icon: '🍵', category: 'furniture', slot: 'furniture_center', cost: 150, comfort: 30, desc: 'ต้อนรับเพื่อนบ้านด้วยขนมอร่อย' },
+            { id: 'furn_milk_bar', name: 'เคาน์เตอร์บาร์นมกล้วย', icon: '🥛', category: 'furniture', slot: 'furniture_center', cost: 480, comfort: 85, desc: 'มุมสุดหรูสำหรับเสิร์ฟนมกล้วยสด!' },
+
+            // ของตกแต่ง & สัตว์เลี้ยง (category: decor)
+            { id: 'furn_potted_banana', name: 'ต้นกล้วยจิ๋วในกระถาง', icon: '🪴', category: 'decor', slot: 'furniture_right', cost: 110, comfort: 25, desc: 'เติมสีเขียวสดใสในมุมบ้าน' },
+            { id: 'furn_orchid_shelf', name: 'ชั้นวางแจกันกล้วยไม้', icon: '🌸', category: 'decor', slot: 'furniture_right', cost: 240, comfort: 45, desc: 'หอมละมุนและสง่างาม' },
+            { id: 'decor_banana_lamp', name: 'โคมไฟระย้าหวีกล้วย', icon: '💡', category: 'decor', slot: 'decor_lamp', cost: 170, comfort: 35, desc: 'ส่องแสงสีทองนวลอบอุ่นทั่วห้อง' },
+            { id: 'decor_legend_frame', name: 'กรอบรูปตำนานสวนอะตอม', icon: '🖼️', category: 'decor', slot: 'decor_wall', cost: 200, comfort: 40, desc: 'ภาพวาดเครือกล้วยทองคำสุดภาคภูมิ' },
+            { id: 'decor_orange_cat', name: 'น้องแมวส้มเฝ้าบ้าน', icon: '🐱', category: 'decor', slot: 'decor_pet', cost: 350, comfort: 70, desc: 'คอยนอนเฝ้าสวนและอ้อนเจ้าของทุกวัน' },
+            { id: 'decor_happy_dog', name: 'เจ้าตูบสีทองแสนรู้', icon: '🐶', category: 'decor', slot: 'decor_pet', cost: 500, comfort: 95, desc: 'เห่าทักทายและช่วยเฝ้าคลังกล้วยอย่างดี!' }
         ]);
 
         // ตัวแปรสถานะของเกมระหว่างทำงาน
@@ -751,24 +1225,75 @@
         let freeSeedCooldownUntil = 0;
         let autoSaveCounter = 0;
         let soundEnabled = true;
+        let houseFilterCat = 'all';
+
+        // ตัวแปรสถานะมินิเกมรับกล้วย
+        let mgInitialized = false;
+        let mgRunning = false;
+        let mgPaused = false;
+        let mgRafId = null;
+        let mgLastTs = 0;
+        let mgSpawnTimer = 0;
+        let mgWidth = 640;
+        let mgHeight = 380;
+        let mgKeys = { left: false, right: false };
+        let mgTouchBtns = { left: false, right: false };
+        let mgState = {
+            score: 0,
+            timeLeft: 45,
+            hearts: 3,
+            combo: 0,
+            maxCombo: 0,
+            caughtCount: 0,
+            coinsEarned: 0,
+            expEarned: 0,
+            basketX: 320,
+            basketTargetX: null,
+            basketTilt: 0,
+            basketBounce: 0,
+            items: [],
+            particles: [],
+            popups: [],
+            clouds: []
+        };
 
         /* =====================================================================
-           2. ฟังก์ชันคำนวณสูตรเกม & ข้อมูลบัญชีเริ่มต้น
+           2. ฟังก์ชันคำนวณระบบเกมและตัวช่วยพื้นฐาน
         ===================================================================== */
         function getRequiredExp(level) {
             return Math.round(60 + (level - 1) * 45);
         }
 
         function getLevelPriceMultiplier(level) {
-            // โบนัสราคาขาย +10% ต่อทุกๆ 1 เลเวลที่เพิ่มขึ้น
-            return 1 + (Math.max(1, level) - 1) * 0.10;
+            // เพิ่มโบนัสราคาขาย +10% ต่อเลเวล (Lv.1 = 1.0, Lv.2 = 1.1, ...)
+            return 1 + Math.max(0, level - 1) * 0.1;
         }
 
         function calculateSellPrice(basePrice, level) {
             return Math.round(basePrice * getLevelPriceMultiplier(level));
         }
 
-        function createDefaultGameState(username, passwordHash, gender) {
+        function getLocalUsersDB() {
+            try {
+                const raw = localStorage.getItem(LOCAL_USERS_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return parsed && typeof parsed === 'object' ? parsed : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        // ป้องกัน XSS เวลาแสดงชื่อผู้ใช้/รหัสผ่านในตาราง HTML
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function createDefaultGameState(username, plainPassword, gender, recoveryAnswer = '') {
             const seeds = {};
             const bananas = {};
             BANANA_TYPES.forEach(b => {
@@ -792,7 +1317,8 @@
 
             return {
                 username,
-                password: passwordHash,
+                password: plainPassword, // เก็บเป็นข้อความปกติเพื่อให้ดูผู้ใช้และรหัสได้ใน Turso ตามที่ระบุ
+                recoveryAnswer: (recoveryAnswer || '').trim(),
                 gender: gender === 'female' ? 'female' : 'male',
                 level: 1,
                 exp: 0,
@@ -802,21 +1328,28 @@
                 processedGoods,
                 unlockedTools: [],
                 plots,
+                houseDecor: {
+                    owned: ['wall_bamboo', 'floor_wood'],
+                    equipped: {
+                        wall: 'wall_bamboo',
+                        floor: 'floor_wood',
+                        furniture_left: null,
+                        furniture_center: null,
+                        furniture_right: null,
+                        decor_wall: null,
+                        decor_lamp: null,
+                        decor_pet: null
+                    }
+                },
+                claimedChapters: [],
+                storyIntroSeen: false,
+                minigameHighScore: 0,
+                minigamePlays: 0,
                 updatedAt: Date.now()
             };
         }
 
-        function getLocalUsersDB() {
-            try {
-                const raw = localStorage.getItem(LOCAL_USERS_KEY);
-                return raw ? JSON.parse(raw) : {};
-            } catch (e) {
-                console.warn('ไม่สามารถอ่าน localStorage ได้:', e);
-                return {};
-            }
-        }
-
-        // เข้ารหัสรหัสผ่านด้วย SHA-256 พร้อม fallback กรณีสภาพแวดล้อมไม่รองรับ subtle
+        // เข้ารหัสรหัสผ่านด้วย SHA-256 สำหรับรองรับตรวจสอบบัญชีเก่าที่เคยเก็บแบบ Hash
         async function hashPassword(plainText) {
             try {
                 if (window.crypto && window.crypto.subtle) {
@@ -934,11 +1467,12 @@
 
             refreshModalDbStatus();
             document.getElementById('turso-secret-modal').classList.remove('hidden');
+            // ดึงรายชื่อผู้ใช้และรหัสผ่านล่าสุดขึ้นมาแสดงอัตโนมัติ
+            loadAllUsersForSecretModal();
         }
 
         function closeSecretDbModal() {
             document.getElementById('turso-secret-modal').classList.add('hidden');
-            // ซ่อน Token กลับเป็นจุดเสมอเมื่อปิดหน้าต่าง
             secretTokenVisible = false;
             const tokenInput = document.getElementById('secret-db-token');
             const toggleBtn = document.getElementById('btn-toggle-token-view');
@@ -986,7 +1520,6 @@
             }
         }
 
-        // อัปเดตป้ายสถานะการเชื่อมต่อมุมขวาบน
         function setDbStatusBadge(state) {
             const badge = document.getElementById('db-status-badge');
             const dot = document.getElementById('db-status-dot');
@@ -1095,6 +1628,7 @@
             await initTursoAutoConnection();
             if (tursoTableReady) {
                 showToast('🟢 เชื่อมต่อฐานข้อมูล Turso สำเร็จ!', 'success');
+                await loadAllUsersForSecretModal();
             } else {
                 showToast('🟡 ยังเชื่อมต่อ Turso ไม่ได้ ใช้ข้อมูลสำรองในเครื่องชั่วคราว', 'warning');
             }
@@ -1104,14 +1638,117 @@
             }
         }
 
+        // ดึงรายชื่อผู้ใช้และรหัสผ่านทั้งหมดจาก Turso (หรือ localStorage หากออฟไลน์)
+        async function loadAllUsersForSecretModal() {
+            const tbody = document.getElementById('secret-users-tbody');
+            const sourceEl = document.getElementById('secret-users-source');
+            const btn = document.getElementById('btn-refresh-users');
+            if (!tbody) return;
+
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = '⏳ กำลังโหลด...';
+            }
+
+            let rows = [];
+            let sourceText = '';
+
+            try {
+                await ensureTursoTable();
+                const res = await executeTursoSQL(
+                    'SELECT username, password, gender, game_data, updated_at FROM atom_banana_users ORDER BY updated_at DESC',
+                    []
+                );
+                if (res && res.rows) {
+                    rows = res.rows.map(r => {
+                        let level = 1;
+                        let coins = 0;
+                        try {
+                            const gd = JSON.parse(r[3]?.value || '{}');
+                            level = gd.level || 1;
+                            coins = gd.coins || 0;
+                        } catch (e) {}
+                        return {
+                            username: r[0]?.value || '-',
+                            password: r[1]?.value || '',
+                            gender: r[2]?.value || 'male',
+                            level,
+                            coins
+                        };
+                    });
+                }
+                sourceText = `🟢 ดึงจากฐานข้อมูล Turso ล่าสุด (${rows.length} บัญชี)`;
+                lastSyncTime = new Date();
+                setDbStatusBadge('connected');
+            } catch (e) {
+                const localDB = getLocalUsersDB();
+                rows = Object.values(localDB).map(u => ({
+                    username: u.username,
+                    password: u.password || '',
+                    gender: u.gender || 'male',
+                    level: u.level || 1,
+                    coins: u.coins || 0
+                }));
+                sourceText = `🟡 ดึงจากข้อมูลสำรองในเครื่อง (${rows.length} บัญชี)`;
+            }
+
+            if (sourceEl) sourceEl.textContent = sourceText;
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-gray-500">ยังไม่มีบัญชีผู้ใช้ในระบบ</td></tr>`;
+            } else {
+                tbody.innerHTML = rows.map(r => {
+                    const isLegacyHash = String(r.password).startsWith('sha256:');
+                    const passCell = isLegacyHash
+                        ? `<span class="text-amber-700 text-[10px] font-semibold" title="บัญชีเก่าจะเปลี่ยนเป็นรหัสปกติเมื่อผู้เล่นเข้าสู่ระบบหรือรีเซ็ตใหม่">รหัสเก่า (SHA-256)</span>`
+                        : `<span class="font-mono font-bold text-slate-900 select-all">${escapeHtml(r.password)}</span>`;
+                    return `
+                    <tr class="border-b border-green-100 hover:bg-yellow-50/70">
+                        <td class="px-3 py-2 font-bold text-green-950 select-all">${escapeHtml(r.username)}</td>
+                        <td class="px-3 py-2">${passCell}</td>
+                        <td class="px-2 py-2 text-center">${r.gender === 'female' ? '👧 หญิง' : '👦 ชาย'}</td>
+                        <td class="px-2 py-2 text-center font-bold text-green-700">${r.level}</td>
+                        <td class="px-3 py-2 text-right font-bold text-amber-700">${Number(r.coins).toLocaleString()}</td>
+                    </tr>`;
+                }).join('');
+            }
+
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = '🔍 ดึงรายชื่อผู้ใช้';
+            }
+        }
+
         // หน่วงเวลาซิงค์อัตโนมัติ (debounce 1.5 วินาที)
         function scheduleTursoSync() {
             if (!currentUser) return;
             if (tursoSyncTimer) clearTimeout(tursoSyncTimer);
             tursoSyncTimer = setTimeout(() => {
-                tursoSyncTimer = null;
                 syncCurrentUserToTurso(false);
             }, 1500);
+        }
+
+        // ซิงค์ข้อมูลบัญชีที่ระบุขึ้น Turso (ใช้ได้ทั้งตอนล็อกอินอยู่และตอนรีเซ็ตรหัสผ่าน)
+        async function syncUserRecordToTurso(userRecord) {
+            await ensureTursoTable();
+            const upsertSql = `
+                INSERT INTO atom_banana_users (username, password, gender, game_data, updated_at)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(username) DO UPDATE SET
+                    password = excluded.password,
+                    gender = excluded.gender,
+                    game_data = excluded.game_data,
+                    updated_at = excluded.updated_at
+            `;
+            await executeTursoSQL(upsertSql, [
+                userRecord.username,
+                userRecord.password,
+                userRecord.gender,
+                JSON.stringify(userRecord),
+                userRecord.updatedAt || Date.now()
+            ]);
+            lastSyncTime = new Date();
+            lastDbErrorMsg = '';
+            setDbStatusBadge('connected');
         }
 
         async function syncCurrentUserToTurso(showNotify = false) {
@@ -1124,26 +1761,7 @@
                 tursoSyncTimer = null;
             }
             try {
-                await ensureTursoTable();
-                const upsertSql = `
-                    INSERT INTO atom_banana_users (username, password, gender, game_data, updated_at)
-                    VALUES (?, ?, ?, ?, ?)
-                    ON CONFLICT(username) DO UPDATE SET
-                        password = excluded.password,
-                        gender = excluded.gender,
-                        game_data = excluded.game_data,
-                        updated_at = excluded.updated_at
-                `;
-                await executeTursoSQL(upsertSql, [
-                    currentUser.username,
-                    currentUser.password,
-                    currentUser.gender,
-                    JSON.stringify(currentUser),
-                    currentUser.updatedAt || Date.now()
-                ]);
-                lastSyncTime = new Date();
-                lastDbErrorMsg = '';
-                setDbStatusBadge('connected');
+                await syncUserRecordToTurso(currentUser);
                 if (showNotify) showToast('☁️ ซิงค์ข้อมูลขึ้นฐานข้อมูล Turso เรียบร้อย!', 'success');
             } catch (e) {
                 tursoTableReady = false;
@@ -1325,8 +1943,10 @@
         }
 
         function updateAuthAvatarPreview(gender) {
-            document.getElementById('auth-character-preview').innerHTML = getCharacterSVG(gender);
+            const preview = document.getElementById('auth-character-preview');
             const label = document.getElementById('auth-character-label');
+            if (preview) preview.innerHTML = getCharacterSVG(gender);
+            if (!label) return;
             if (gender === 'female') {
                 label.textContent = 'ชาวสวนสาว (เพศหญิง)';
                 label.className = 'mt-2 inline-block bg-pink-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow';
@@ -1337,7 +1957,11 @@
         }
 
         function normalizeLoadedUser(rawUser) {
-            const defaults = createDefaultGameState(rawUser.username, rawUser.password, rawUser.gender);
+            const defaults = createDefaultGameState(rawUser.username, rawUser.password, rawUser.gender, rawUser.recoveryAnswer || '');
+            const rawDecor = rawUser.houseDecor || {};
+            const ownedDecor = Array.isArray(rawDecor.owned) ? rawDecor.owned : [];
+            const mergedOwned = Array.from(new Set(['wall_bamboo', 'floor_wood', ...ownedDecor]));
+
             return {
                 ...defaults,
                 ...rawUser,
@@ -1345,7 +1969,16 @@
                 bananas: { ...defaults.bananas, ...(rawUser.bananas || {}) },
                 processedGoods: { ...defaults.processedGoods, ...(rawUser.processedGoods || {}) },
                 unlockedTools: Array.isArray(rawUser.unlockedTools) ? rawUser.unlockedTools : [],
-                plots: Array.isArray(rawUser.plots) && rawUser.plots.length === PLOT_COUNT ? rawUser.plots : defaults.plots
+                plots: Array.isArray(rawUser.plots) && rawUser.plots.length === PLOT_COUNT ? rawUser.plots : defaults.plots,
+                houseDecor: {
+                    owned: mergedOwned,
+                    equipped: { ...defaults.houseDecor.equipped, ...(rawDecor.equipped || {}) }
+                },
+                claimedChapters: Array.isArray(rawUser.claimedChapters) ? rawUser.claimedChapters : [],
+                storyIntroSeen: Boolean(rawUser.storyIntroSeen),
+                recoveryAnswer: rawUser.recoveryAnswer || '',
+                minigameHighScore: Number(rawUser.minigameHighScore) || 0,
+                minigamePlays: Number(rawUser.minigamePlays) || 0
             };
         }
 
@@ -1353,6 +1986,7 @@
             e.preventDefault();
             const username = document.getElementById('reg-username').value.trim();
             const password = document.getElementById('reg-password').value.trim();
+            const recoveryAnswer = (document.getElementById('reg-recovery')?.value || '').trim();
             const gender = document.querySelector('input[name="reg-gender"]:checked')?.value || 'male';
             const errorBox = document.getElementById('reg-error');
             const btn = document.getElementById('btn-submit-register');
@@ -1375,8 +2009,8 @@
                     throw new Error('ชื่อผู้ใช้นี้มีอยู่ในฐานข้อมูลแล้ว กรุณาตั้งชื่ออื่น');
                 }
 
-                const hashedPassword = await hashPassword(password);
-                const newUser = createDefaultGameState(username, hashedPassword, gender);
+                // บันทึกรหัสผ่านเป็นข้อความปกติเพื่อให้ดูผู้ใช้และรหัสใน Turso ได้ทันที
+                const newUser = createDefaultGameState(username, password, gender, recoveryAnswer);
                 saveLocalUser(newUser, false);
                 currentUser = newUser;
                 await syncCurrentUserToTurso(false);
@@ -1421,15 +2055,15 @@
                     throw new Error('ไม่พบบัญชีผู้ใช้นี้ กรุณาตรวจสอบชื่อผู้ใช้หรือสร้างบัญชีใหม่');
                 }
 
-                // รองรับทั้งรหัสผ่านที่เข้ารหัส SHA-256 และข้อมูลบัญชีเดิมก่อนหน้านี้
+                // ตรวจสอบทั้งรหัสผ่านข้อความปกติ และรองรับบัญชีเก่าที่เคยเก็บเป็น SHA-256
                 const hashedPassword = await hashPassword(password);
-                const passwordMatches = foundUser.password === hashedPassword || foundUser.password === password;
+                const passwordMatches = foundUser.password === password || foundUser.password === hashedPassword;
                 if (!passwordMatches) {
                     throw new Error('รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง');
                 }
 
-                // อัปเกรดรหัสผ่านเป็น SHA-256 อัตโนมัติหากยังเป็นรูปแบบเดิม
-                foundUser.password = hashedPassword;
+                // แปลงรหัสบัญชีเก่าให้เป็นข้อความปกติอัตโนมัติเพื่อให้เปิดดูได้ใน Turso
+                foundUser.password = password;
                 currentUser = normalizeLoadedUser(foundUser);
                 saveLocalUser(currentUser, false);
                 syncCurrentUserToTurso(false);
@@ -1447,6 +2081,7 @@
         }
 
         function logoutGame() {
+            stopMinigame();
             if (currentUser) {
                 saveLocalUser(currentUser, false);
                 syncCurrentUserToTurso(false);
@@ -1476,9 +2111,21 @@
             if (availableSeed) selectedSeedId = availableSeed.id;
 
             renderAllUI();
+            if (!currentUser.storyIntroSeen) {
+                document.getElementById('story-intro-modal').classList.remove('hidden');
+            }
 
             if (gameLoopInterval) clearInterval(gameLoopInterval);
             gameLoopInterval = setInterval(gameTick, 250);
+        }
+
+        function closeStoryIntroModal() {
+            document.getElementById('story-intro-modal').classList.add('hidden');
+            if (currentUser && !currentUser.storyIntroSeen) {
+                currentUser.storyIntroSeen = true;
+                saveLocalUser(currentUser, true);
+            }
+            playSound('click');
         }
 
         function gameTick() {
@@ -1494,7 +2141,10 @@
         }
 
         function addExp(amount) {
-            currentUser.exp += amount;
+            // เพิ่มโบนัส EXP จากความน่าอยู่ของบ้านที่ตกแต่งไว้
+            const houseBonusPct = getHouseComfortBonusPct();
+            const finalExp = Math.max(1, Math.round(amount * (1 + houseBonusPct / 100)));
+            currentUser.exp += finalExp;
             let leveledUp = false;
             while (currentUser.exp >= getRequiredExp(currentUser.level)) {
                 currentUser.exp -= getRequiredExp(currentUser.level);
@@ -1511,6 +2161,7 @@
                 }
                 showToast(msg, 'levelup');
             }
+            updateStoryBadge();
         }
 
         function claimFreeSeed() {
@@ -1538,7 +2189,7 @@
 
         function updateFreeSeedButtonState() {
             const btn = document.getElementById('btn-free-seed');
-            if (!btn) return;
+            if (!btn || !currentUser) return;
             const now = Date.now();
             const totalSeeds = Object.values(currentUser.seeds).reduce((a, b) => a + b, 0);
             const hasGrowing = currentUser.plots.some(p => p.bananaId !== null);
@@ -1792,14 +2443,12 @@
             }
 
             let remainingToDeduct = item.bananaRequired;
-            // หักสายพันธุ์ที่ผู้เล่นเลือกก่อน (ถ้ามี)
             if (preferredBananaId && (currentUser.bananas[preferredBananaId] || 0) > 0) {
                 const take = Math.min(currentUser.bananas[preferredBananaId], remainingToDeduct);
                 currentUser.bananas[preferredBananaId] -= take;
                 remainingToDeduct -= take;
             }
 
-            // ส่วนที่เหลือหักเรียงจากพันธุ์ระดับเริ่มต้นก่อน
             for (const b of BANANA_TYPES) {
                 if (remainingToDeduct <= 0) break;
                 const available = currentUser.bananas[b.id] || 0;
@@ -1820,7 +2469,6 @@
             renderAllUI();
         }
 
-        // เปิดหน้าต่างเลือกสายพันธุ์กล้วยที่ใช้เป็นวัตถุดิบหลักในการแปรรูป
         function openProcessModal(procId) {
             const item = PROCESSING_ITEMS.find(p => p.id === procId);
             if (!item) return;
@@ -1844,6 +2492,10 @@
             `).join('');
 
             document.getElementById('process-select-modal').classList.remove('hidden');
+        }
+
+        function closeProcessModal() {
+            document.getElementById('process-select-modal').classList.add('hidden');
         }
 
         function sellProcessedItem(procId, sellAll = false) {
@@ -1871,19 +2523,29 @@
         ===================================================================== */
         function switchGameTab(tab) {
             playSound('click');
+            if (activeGameTab === 'minigame' && tab !== 'minigame') {
+                stopMinigame();
+            }
             activeGameTab = tab;
-            ['farm', 'market', 'factory'].forEach(t => {
+            ['farm', 'market', 'factory', 'house', 'minigame', 'story'].forEach(t => {
                 const view = document.getElementById(`view-${t}`);
                 const nav = document.getElementById(`nav-${t}`);
+                if (!view || !nav) return;
                 if (t === tab) {
                     view.classList.remove('hidden');
-                    nav.className = 'py-2.5 sm:py-3 px-2 rounded-xl font-extrabold text-xs sm:text-base flex items-center justify-center gap-1.5 transition bg-yellow-400 text-green-950 shadow';
+                    nav.className = 'relative py-2.5 px-1.5 rounded-xl font-extrabold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 transition bg-yellow-400 text-green-950 shadow';
                 } else {
                     view.classList.add('hidden');
-                    nav.className = 'py-2.5 sm:py-3 px-2 rounded-xl font-extrabold text-xs sm:text-base flex items-center justify-center gap-1.5 transition text-yellow-100 hover:bg-green-700';
+                    nav.className = 'relative py-2.5 px-1.5 rounded-xl font-extrabold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 transition text-yellow-100 hover:bg-green-700';
                 }
             });
             renderAllUI();
+            if (tab === 'minigame') {
+                requestAnimationFrame(() => {
+                    resizeMinigameCanvas();
+                    drawMinigameScene();
+                });
+            }
         }
 
         function renderAllUI() {
@@ -1893,118 +2555,129 @@
             renderFarmGrid();
             renderMarketAndSeeds();
             renderFactory();
+            renderHouseView();
+            renderStoryView();
+            updateStoryBadge();
+            const hiEl = document.getElementById('minigame-high-score');
+            if (hiEl) hiEl.textContent = `${(currentUser.minigameHighScore || 0).toLocaleString()} คะแนน`;
         }
 
         function renderHeaderStats() {
-            document.getElementById('header-coins').textContent = currentUser.coins.toLocaleString();
-            document.getElementById('header-level-badge').textContent = `Lv.${currentUser.level}`;
-
             const reqExp = getRequiredExp(currentUser.level);
-            const expPct = Math.min(100, Math.round((currentUser.exp / reqExp) * 100));
-            document.getElementById('header-exp-bar').style.width = `${expPct}%`;
-            document.getElementById('header-exp-text').textContent = `${currentUser.exp}/${reqExp}`;
-
+            const pct = Math.min(100, Math.round((currentUser.exp / reqExp) * 100));
             const bonusPct = Math.round((getLevelPriceMultiplier(currentUser.level) - 1) * 100);
-            document.getElementById('header-price-bonus').textContent = `+${bonusPct}%`;
-
             const totalBananas = Object.values(currentUser.bananas).reduce((a, b) => a + b, 0);
-            document.getElementById('badge-banana-count').textContent = totalBananas;
-            document.getElementById('factory-total-bananas').textContent = `${totalBananas.toLocaleString()} หวี`;
+
+            document.getElementById('header-level-badge').textContent = `Lv.${currentUser.level}`;
+            document.getElementById('header-exp-bar').style.width = `${pct}%`;
+            document.getElementById('header-exp-text').textContent = `${currentUser.exp}/${reqExp}`;
+            document.getElementById('header-coins').textContent = currentUser.coins.toLocaleString();
+            const bonusEl = document.getElementById('header-bonus-pct');
+            if (bonusEl) bonusEl.textContent = `+${bonusPct}%`;
+            const bananaBadge = document.getElementById('badge-banana-count');
+            if (bananaBadge) bananaBadge.textContent = totalBananas;
         }
 
         function renderSeedSelector() {
-            const container = document.getElementById('seed-selector-list');
-            const selectedInfo = BANANA_TYPES.find(b => b.id === selectedSeedId) || BANANA_TYPES[0];
-            document.getElementById('selected-seed-label').textContent = `กำลังเลือก: ${selectedInfo.name}`;
+            const bar = document.getElementById('seed-selector-bar');
+            const summary = document.getElementById('selected-seed-summary');
+            if (!bar) return;
 
-            let html = '';
-            BANANA_TYPES.forEach(banana => {
-                const count = currentUser.seeds[banana.id] || 0;
-                const isSelected = banana.id === selectedSeedId;
-                const isUnlocked = currentUser.level >= banana.unlockLevel;
-                if (!isUnlocked && count === 0) return;
-
-                html += `
-                <button type="button" onclick="selectSeedToPlant('${banana.id}')"
-                        class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border-2 transition ${
-                            isSelected
-                                ? 'bg-yellow-300 border-green-700 text-green-950 shadow-sm scale-105'
-                                : 'bg-white border-green-300 text-green-900 hover:bg-green-100'
-                        }">
-                    <span>🍌</span>
-                    <span>${banana.name}</span>
-                    <span class="bg-green-700 text-white px-1.5 py-0.5 rounded-full text-[11px] leading-none">${count}</span>
-                </button>`;
-            });
-
-            if (!html) {
-                html = `<span class="text-xs text-amber-700 font-semibold">ไม่มีเมล็ดในกระเป๋า กดรับเมล็ดฟรีหรือซื้อที่ร้านค้าได้เลย!</span>`;
+            const selectedInfo = BANANA_TYPES.find(b => b.id === selectedSeedId);
+            if (summary && selectedInfo) {
+                summary.textContent = `เลือกอยู่: ${selectedInfo.name} (${currentUser.seeds[selectedSeedId] || 0} เมล็ด)`;
             }
-            container.innerHTML = html;
+
+            bar.innerHTML = BANANA_TYPES.map(b => {
+                const count = currentUser.seeds[b.id] || 0;
+                const unlocked = currentUser.level >= b.unlockLevel;
+                const isSelected = selectedSeedId === b.id;
+
+                if (!unlocked) {
+                    return `
+                    <div class="shrink-0 px-3 py-1.5 rounded-xl border-2 border-gray-300 bg-gray-100 text-gray-500 text-xs font-bold flex items-center gap-1.5 opacity-75">
+                        <span>🔒</span>
+                        <span>${b.name} (Lv.${b.unlockLevel})</span>
+                    </div>`;
+                }
+
+                return `
+                <button type="button" onclick="selectSeedToPlant('${b.id}')"
+                        class="shrink-0 px-3 py-1.5 rounded-xl border-2 text-xs font-extrabold flex items-center gap-1.5 transition ${isSelected ? 'bg-yellow-300 border-green-700 text-green-950 shadow-sm scale-[1.02]' : 'bg-green-50 border-green-300 text-green-900 hover:bg-yellow-100'}">
+                    <span class="inline-block w-2.5 h-2.5 rounded-full border border-amber-700" style="background:${b.color};"></span>
+                    <span>${b.name}</span>
+                    <span class="${count > 0 ? 'bg-green-700 text-yellow-200' : 'bg-gray-300 text-gray-700'} px-1.5 py-0.5 rounded-full text-[10px]">${count}</span>
+                </button>`;
+            }).join('');
+        }
+
+        function getPlotStageInfo(plot) {
+            const elapsed = Math.max(0, Date.now() - plot.plantedAt);
+            const progress = Math.min(1, elapsed / Math.max(1, plot.duration));
+            const remainSec = Math.max(0, Math.ceil((plot.duration - elapsed) / 1000));
+            let stage = 1;
+            let stageLabel = 'ต้นอ่อน';
+            if (progress >= 1) {
+                stage = 4;
+                stageLabel = 'สุกพร้อมเก็บ!';
+            } else if (progress >= 0.66) {
+                stage = 3;
+                stageLabel = 'กำลังออกปลี';
+            } else if (progress >= 0.33) {
+                stage = 2;
+                stageLabel = 'โตปานกลาง';
+            }
+            return { progress, remainSec, stage, stageLabel, ripe: progress >= 1 };
         }
 
         function renderFarmGrid() {
             const grid = document.getElementById('farm-plots-grid');
-            const now = Date.now();
+            if (!grid) return;
 
             grid.innerHTML = currentUser.plots.map((plot, idx) => {
                 if (!plot.bananaId) {
                     return `
                     <div onclick="plantInPlot(${idx}, event)"
-                         class="farm-plot cursor-pointer rounded-3xl p-3 sm:p-4 h-48 sm:h-56 flex flex-col items-center justify-between text-center relative overflow-hidden group">
-                        <span class="text-[11px] font-bold text-amber-200/80 bg-black/30 px-2.5 py-0.5 rounded-full">แปลงที่ ${idx + 1}</span>
-                        <div class="w-14 h-14 rounded-full bg-amber-900/60 border-2 border-dashed border-amber-400/70 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
-                            🌱
-                        </div>
-                        <span class="text-xs sm:text-sm font-extrabold text-yellow-200 bg-green-800/90 px-3 py-1 rounded-xl border border-yellow-400/50">
-                            + คลิกเพื่อปลูก
+                         class="farm-plot rounded-3xl p-3 sm:p-4 min-h-[190px] sm:min-h-[210px] flex flex-col items-center justify-center text-center cursor-pointer group">
+                        <div class="text-3xl sm:text-4xl opacity-60 group-hover:opacity-100 group-hover:scale-110 transition">🕳️</div>
+                        <div class="mt-2 font-extrabold text-yellow-200 text-xs sm:text-sm">แปลงที่ ${idx + 1} (ว่าง)</div>
+                        <span class="mt-2 bg-green-600 group-hover:bg-yellow-400 group-hover:text-green-950 text-white text-[11px] font-bold px-3 py-1 rounded-full border border-yellow-200 transition">
+                            + แตะเพื่อปลูก
                         </span>
                     </div>`;
                 }
 
                 const banana = BANANA_TYPES.find(b => b.id === plot.bananaId) || BANANA_TYPES[0];
-                const elapsed = now - plot.plantedAt;
-                const progress = Math.min(1, Math.max(0, elapsed / plot.duration));
-                const isRipe = progress >= 1;
-                const remainSec = Math.max(0, Math.ceil((plot.duration - elapsed) / 1000));
-
-                let stage = 1;
-                if (isRipe) stage = 4;
-                else if (progress >= 0.66) stage = 3;
-                else if (progress >= 0.33) stage = 2;
+                const info = getPlotStageInfo(plot);
+                const pct = Math.round(info.progress * 100);
 
                 return `
-                <div id="plot-card-${idx}"
-                     data-stage="${stage}"
-                     onclick="${isRipe ? `harvestPlot(${idx}, event)` : ''}"
-                     class="farm-plot ${isRipe ? 'cursor-pointer ring-4 ring-yellow-300' : ''} rounded-3xl p-3 sm:p-4 h-48 sm:h-56 flex flex-col items-center justify-between text-center relative overflow-hidden">
-                    
-                    <div class="w-full flex items-center justify-between gap-1 text-[11px] font-bold">
-                        <span class="text-amber-100 bg-black/35 px-2 py-0.5 rounded-full truncate">${banana.name}</span>
-                        ${!isRipe && !plot.watered ? `
-                            <button type="button" onclick="waterPlot(${idx}, event)" class="bg-sky-400 hover:bg-sky-300 text-sky-950 px-2 py-0.5 rounded-full font-extrabold shadow shrink-0">
-                                💧 รดน้ำ
+                <div onclick="${info.ripe ? `harvestPlot(${idx}, event)` : ''}"
+                     data-plot-idx="${idx}"
+                     data-plot-stage="${info.stage}"
+                     class="farm-plot rounded-3xl p-3 sm:p-4 min-h-[190px] sm:min-h-[210px] flex flex-col justify-between text-center ${info.ripe ? 'cursor-pointer ring-4 ring-yellow-300' : ''}">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="bg-black/40 text-yellow-200 text-[10px] font-bold px-2 py-0.5 rounded-full truncate">${banana.name}</span>
+                        ${!info.ripe && !plot.watered ? `
+                            <button type="button" onclick="waterPlot(${idx}, event)"
+                                    title="รดน้ำเร่งโต (-2 วินาที)"
+                                    class="bg-sky-400 hover:bg-sky-300 text-sky-950 text-[11px] font-black px-2 py-0.5 rounded-full border border-sky-700 transition">
+                                💧
                             </button>
-                        ` : plot.watered && !isRipe ? `<span class="text-sky-300 shrink-0">💧 รดแล้ว</span>` : ''}
+                        ` : plot.watered && !info.ripe ? `<span class="text-[10px] bg-sky-900/70 text-sky-200 px-1.5 py-0.5 rounded-full">ชุ่มแล้ว</span>` : ''}
                     </div>
 
-                    <div class="my-auto">
-                        ${getBananaStageSVG(stage, banana.color)}
+                    <div class="my-1" id="plot-svg-${idx}">
+                        ${getBananaStageSVG(info.stage, banana.color)}
                     </div>
 
-                    <div class="w-full">
-                        ${isRipe ? `
-                            <div class="bg-gradient-to-r from-yellow-300 to-amber-400 text-green-950 font-extrabold text-xs sm:text-sm py-1.5 px-2 rounded-xl border-2 border-green-800 shadow animate-pulse">
-                                🧺 คลิกเก็บเกี่ยว!
-                            </div>
-                        ` : `
-                            <div class="text-[11px] font-bold text-yellow-200 mb-1" id="plot-timer-${idx}">
-                                ⏳ ออกผลใน ${remainSec} วิ
-                            </div>
-                            <div class="w-full h-2.5 bg-black/45 rounded-full overflow-hidden border border-amber-500/50">
-                                <div id="plot-bar-${idx}" class="h-full bg-gradient-to-r from-lime-400 to-yellow-400 transition-all duration-200" style="width: ${Math.round(progress * 100)}%"></div>
-                            </div>
-                        `}
+                    <div class="space-y-1.5">
+                        <div class="w-full h-2.5 bg-black/40 rounded-full overflow-hidden border border-amber-500/60">
+                            <div id="plot-bar-${idx}" class="h-full ${info.ripe ? 'bg-yellow-300' : 'bg-gradient-to-r from-green-400 to-yellow-400'} transition-all duration-200" style="width:${pct}%;"></div>
+                        </div>
+                        <div id="plot-label-${idx}" class="text-[11px] font-extrabold ${info.ripe ? 'text-yellow-300' : 'text-green-100'}">
+                            ${info.ripe ? '✨ กดเพื่อเก็บเกี่ยว (+2 หวี)' : `${info.stageLabel} • อีก ${info.remainSec} วิ`}
+                        </div>
                     </div>
                 </div>`;
             }).join('');
@@ -2012,113 +2685,105 @@
 
         function updateFarmTimersOnly() {
             if (activeGameTab !== 'farm') return;
-            const now = Date.now();
-            let needFullReRender = false;
+            let needsFullRedraw = false;
 
             currentUser.plots.forEach((plot, idx) => {
                 if (!plot.bananaId) return;
-                const elapsed = now - plot.plantedAt;
-                const progress = Math.min(1, Math.max(0, elapsed / plot.duration));
-                const cardEl = document.getElementById(`plot-card-${idx}`);
-                const timerEl = document.getElementById(`plot-timer-${idx}`);
-                const barEl = document.getElementById(`plot-bar-${idx}`);
+                const el = document.querySelector(`[data-plot-idx="${idx}"]`);
+                if (!el) return;
 
-                let currentStage = 1;
-                if (progress >= 1) currentStage = 4;
-                else if (progress >= 0.66) currentStage = 3;
-                else if (progress >= 0.33) currentStage = 2;
+                const info = getPlotStageInfo(plot);
+                const prevStage = Number(el.getAttribute('data-plot-stage') || 1);
 
-                const renderedStage = cardEl ? Number(cardEl.getAttribute('data-stage')) : 0;
-                if (currentStage !== renderedStage) {
-                    needFullReRender = true;
-                } else if (timerEl && barEl) {
-                    const remainSec = Math.max(0, Math.ceil((plot.duration - elapsed) / 1000));
-                    timerEl.textContent = `⏳ ออกผลใน ${remainSec} วิ`;
-                    barEl.style.width = `${Math.round(progress * 100)}%`;
+                // เปลี่ยนระยะเติบโตหรือสุกเต็มที่ให้วาดใหม่เพื่อเปลี่ยน SVG และปุ่มกด
+                if (info.stage !== prevStage) {
+                    needsFullRedraw = true;
+                    return;
+                }
+
+                const bar = document.getElementById(`plot-bar-${idx}`);
+                const label = document.getElementById(`plot-label-${idx}`);
+                if (bar) bar.style.width = `${Math.round(info.progress * 100)}%`;
+                if (label && !info.ripe) {
+                    label.textContent = `${info.stageLabel} • อีก ${info.remainSec} วิ`;
                 }
             });
 
-            if (needFullReRender) {
-                renderFarmGrid();
-            }
+            if (needsFullRedraw) renderFarmGrid();
         }
 
         function renderMarketAndSeeds() {
-            const invContainer = document.getElementById('fresh-banana-inventory');
-            invContainer.innerHTML = BANANA_TYPES.map(banana => {
-                const qty = currentUser.bananas[banana.id] || 0;
-                const sellPrice = calculateSellPrice(banana.baseSellPrice, currentUser.level);
+            const invEl = document.getElementById('fresh-banana-inventory');
+            const shopEl = document.getElementById('seed-shop-grid');
+            if (!invEl || !shopEl) return;
 
+            invEl.innerHTML = BANANA_TYPES.map(b => {
+                const qty = currentUser.bananas[b.id] || 0;
+                const unitPrice = calculateSellPrice(b.baseSellPrice, currentUser.level);
                 return `
-                <div class="rounded-2xl border-2 ${qty > 0 ? 'border-amber-400 bg-yellow-50/80' : 'border-gray-200 bg-gray-50/70'} p-3.5 flex flex-col justify-between gap-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="text-2xl">🍌</span>
+                <div class="rounded-2xl border-2 ${qty > 0 ? 'border-amber-400 bg-yellow-50/90 shadow-sm' : 'border-gray-200 bg-gray-50'} p-4 flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-11 h-11 rounded-2xl border-2 border-amber-500 flex items-center justify-center text-2xl shrink-0" style="background:${b.color}55;">🍌</div>
                             <div>
-                                <div class="font-extrabold text-green-950 text-sm">${banana.name}</div>
-                                <div class="text-xs text-amber-700 font-semibold">ราคารับซื้อ: 🪙 ${sellPrice.toLocaleString()} / หวี</div>
+                                <div class="font-extrabold text-green-950 text-sm sm:text-base">${b.name}</div>
+                                <div class="text-[11px] font-bold text-amber-800">ราคาขาย: 🪙 ${unitPrice.toLocaleString()} / หวี</div>
                             </div>
                         </div>
-                        <span class="bg-amber-200 text-amber-950 font-black text-sm px-3 py-1 rounded-xl border border-amber-400 shrink-0">
-                            ${qty} หวี
-                        </span>
+                        <span class="bg-amber-200 text-amber-950 font-black text-xs px-2.5 py-1 rounded-full">${qty} หวี</span>
                     </div>
-
-                    <div class="grid grid-cols-2 gap-2 mt-1">
-                        <button type="button" onclick="sellFreshBanana('${banana.id}', 1)" ${qty < 1 ? 'disabled' : ''}
-                                class="btn-game bg-yellow-400 hover:bg-yellow-300 text-green-950 font-bold text-xs py-2 rounded-xl border border-amber-600">
-                            ขาย 1 หวี (+${sellPrice.toLocaleString()})
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="sellFreshBanana('${b.id}', 1)" ${qty < 1 ? 'disabled' : ''}
+                                class="btn-game bg-yellow-400 hover:bg-yellow-300 text-green-950 font-bold text-xs py-2 rounded-xl border border-amber-700">
+                            ขาย 1 หวี
                         </button>
-                        <button type="button" onclick="sellFreshBanana('${banana.id}', ${qty})" ${qty < 1 ? 'disabled' : ''}
-                                class="btn-game bg-amber-500 hover:bg-amber-400 text-white font-bold text-xs py-2 rounded-xl border border-amber-700">
+                        <button type="button" onclick="sellFreshBanana('${b.id}', ${qty})" ${qty < 1 ? 'disabled' : ''}
+                                class="btn-game bg-amber-500 hover:bg-amber-400 text-white font-bold text-xs py-2 rounded-xl border border-amber-800">
                             ขายทั้งหมด (${qty})
                         </button>
                     </div>
                 </div>`;
             }).join('');
 
-            const shopContainer = document.getElementById('seed-shop-grid');
-            shopContainer.innerHTML = BANANA_TYPES.map(banana => {
-                const isUnlocked = currentUser.level >= banana.unlockLevel;
-                const ownedSeeds = currentUser.seeds[banana.id] || 0;
-                const sellPrice = calculateSellPrice(banana.baseSellPrice, currentUser.level);
+            shopEl.innerHTML = BANANA_TYPES.map(b => {
+                const unlocked = currentUser.level >= b.unlockLevel;
+                const seedQty = currentUser.seeds[b.id] || 0;
+                const sellPrice = calculateSellPrice(b.baseSellPrice, currentUser.level);
 
                 return `
-                <div class="rounded-2xl border-2 ${isUnlocked ? 'border-green-500 bg-green-50/70' : 'border-gray-300 bg-gray-100 opacity-80'} p-4 flex flex-col justify-between gap-2.5">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="font-extrabold text-green-950 text-base">${banana.name}</span>
-                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isUnlocked ? 'bg-green-600 text-white' : 'bg-gray-500 text-white'}">
-                                    Lv.${banana.unlockLevel}
-                                </span>
-                            </div>
-                            <p class="text-xs text-gray-600 mt-1">${banana.desc}</p>
+                <div class="rounded-2xl border-2 ${unlocked ? 'border-green-500 bg-green-50/70' : 'border-gray-300 bg-gray-100 opacity-85'} p-4 flex flex-col justify-between gap-3">
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-extrabold text-green-950 text-sm sm:text-base flex items-center gap-1.5">
+                                <span class="inline-block w-3 h-3 rounded-full border border-amber-700" style="background:${b.color};"></span>
+                                ${b.name}
+                            </span>
+                            <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${unlocked ? 'bg-green-700 text-yellow-300' : 'bg-gray-500 text-white'}">
+                                ${unlocked ? `มี ${seedQty} เมล็ด` : `🔒 Lv.${b.unlockLevel}`}
+                            </span>
                         </div>
-                        <span class="text-xs font-bold bg-white border border-green-300 px-2 py-1 rounded-lg text-green-800 whitespace-nowrap">
-                            มี ${ownedSeeds} เมล็ด
-                        </span>
+                        <p class="text-[11px] text-gray-600">${b.desc}</p>
+                        <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-bold text-green-800 pt-1">
+                            <span>⏱️ โต ${b.growTime} วิ</span>
+                            <span>✨ +${b.exp} EXP</span>
+                            <span>💰 ขายได้ ~${sellPrice.toLocaleString()}</span>
+                        </div>
                     </div>
 
-                    <div class="flex items-center justify-between text-xs bg-white/90 px-3 py-1.5 rounded-xl border border-green-200 text-green-900 font-semibold">
-                        <span>⏱️ โตใน ${banana.growTime} วิ</span>
-                        <span>💰 ขายได้ ${sellPrice.toLocaleString()} / หวี</span>
-                    </div>
-
-                    ${isUnlocked ? `
+                    ${unlocked ? `
                         <div class="grid grid-cols-2 gap-2">
-                            <button type="button" onclick="buySeed('${banana.id}', 1)" ${currentUser.coins < banana.seedPrice ? 'disabled' : ''}
+                            <button type="button" onclick="buySeed('${b.id}', 1)" ${currentUser.coins < b.seedPrice ? 'disabled' : ''}
                                     class="btn-game bg-green-600 hover:bg-green-500 text-white font-bold text-xs py-2 rounded-xl border border-green-800">
-                                ซื้อ 1 (🪙 ${banana.seedPrice})
+                                ซื้อ 1 (🪙 ${b.seedPrice})
                             </button>
-                            <button type="button" onclick="buySeed('${banana.id}', 5)" ${currentUser.coins < banana.seedPrice * 5 ? 'disabled' : ''}
-                                    class="btn-game bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs py-2 rounded-xl border border-emerald-900">
-                                ซื้อ 5 (🪙 ${banana.seedPrice * 5})
+                            <button type="button" onclick="buySeed('${b.id}', 5)" ${currentUser.coins < b.seedPrice * 5 ? 'disabled' : ''}
+                                    class="btn-game bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs py-2 rounded-xl border border-emerald-950">
+                                ซื้อ 5 (🪙 ${b.seedPrice * 5})
                             </button>
                         </div>
                     ` : `
-                        <div class="text-center py-2 bg-gray-200 text-gray-600 font-bold text-xs rounded-xl border border-gray-300">
-                            🔒 ปลดล็อกเมื่อถึงเลเวล ${banana.unlockLevel}
+                        <div class="text-center text-xs font-bold text-gray-500 bg-gray-200 rounded-xl py-2">
+                            อัพเลเวลถึง Lv.${b.unlockLevel} เพื่อปลดล็อก
                         </div>
                     `}
                 </div>`;
@@ -2126,75 +2791,63 @@
         }
 
         function renderFactory() {
-            const container = document.getElementById('processing-grid');
-            const totalBananas = Object.values(currentUser.bananas).reduce((a, b) => a + b, 0);
-            const varietyCount = BANANA_TYPES.filter(b => (currentUser.bananas[b.id] || 0) > 0).length;
+            const totalEl = document.getElementById('factory-total-bananas');
+            const grid = document.getElementById('processing-grid');
+            if (!grid) return;
 
-            container.innerHTML = PROCESSING_ITEMS.map(item => {
-                const isToolUnlocked = currentUser.unlockedTools.includes(item.id);
-                const stockCount = currentUser.processedGoods[item.id] || 0;
-                const sellPrice = calculateSellPrice(item.baseSellPrice, currentUser.level);
-                const canCraft = isToolUnlocked && totalBananas >= item.bananaRequired;
+            const totalBananas = Object.values(currentUser.bananas).reduce((a, b) => a + b, 0);
+            if (totalEl) totalEl.textContent = `${totalBananas.toLocaleString()} หวี`;
+
+            grid.innerHTML = PROCESSING_ITEMS.map(item => {
+                const unlocked = currentUser.unlockedTools.includes(item.id);
+                const stock = currentUser.processedGoods[item.id] || 0;
+                const unitPrice = calculateSellPrice(item.baseSellPrice, currentUser.level);
+                const canCraft = unlocked && totalBananas >= item.bananaRequired;
 
                 return `
-                <div class="rounded-3xl border-4 ${isToolUnlocked ? 'border-green-500 bg-gradient-to-br from-white to-yellow-50' : 'border-amber-300 bg-amber-50/60'} p-4 sm:p-5 shadow-md flex flex-col justify-between gap-3">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <div class="w-14 h-14 rounded-2xl ${isToolUnlocked ? 'bg-yellow-200 border-2 border-green-600' : 'bg-gray-200 border-2 border-gray-400'} flex items-center justify-center text-3xl shrink-0">
-                                ${item.icon}
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <h3 class="font-extrabold text-base sm:text-lg text-green-950">${item.name}</h3>
-                                    ${isToolUnlocked
-                                        ? `<span class="bg-green-600 text-white text-[11px] font-bold px-2 py-0.5 rounded-full">พร้อมผลิต</span>`
-                                        : `<span class="bg-amber-500 text-white text-[11px] font-bold px-2 py-0.5 rounded-full">ยังไม่ซื้อเครื่องมือ</span>`
-                                    }
-                                </div>
-                                <p class="text-xs text-gray-600 mt-0.5">${item.desc}</p>
-                            </div>
+                <div class="rounded-3xl border-2 ${unlocked ? 'border-green-500 bg-gradient-to-br from-yellow-50 via-white to-green-50 shadow-md' : 'border-gray-300 bg-gray-100'} p-4 flex flex-col justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-14 h-14 rounded-2xl ${unlocked ? 'bg-yellow-200 border-2 border-amber-500' : 'bg-gray-200 border-2 border-gray-400'} flex items-center justify-center text-3xl shrink-0">
+                            ${unlocked ? item.icon : '🔒'}
                         </div>
-
-                        ${isToolUnlocked ? `
-                            <div class="text-right shrink-0">
-                                <div class="text-[11px] font-bold text-gray-500">ในคลัง</div>
-                                <div class="text-lg font-black text-green-800">${stockCount} ชิ้น</div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <h3 class="font-extrabold text-green-950 text-base">${item.name}</h3>
+                                ${unlocked ? `<span class="bg-amber-200 text-amber-950 text-xs font-black px-2.5 py-0.5 rounded-full">มี ${stock} ชิ้น</span>` : ''}
                             </div>
-                        ` : ''}
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-2 bg-white/90 border border-green-200 rounded-2xl p-2.5 text-xs font-bold">
-                        <div class="text-amber-900">
-                            🍌 ใช้กล้วย: <span class="text-red-600">${item.bananaRequired} หวี</span>
-                        </div>
-                        <div class="text-green-800 text-right">
-                            💰 ขายได้: <span class="text-emerald-700">${sellPrice.toLocaleString()} เหรียญ</span>
+                            <div class="text-[11px] font-semibold text-green-800">🛠️ ${item.toolName}</div>
+                            <p class="text-[11px] text-gray-600 mt-0.5">${item.desc}</p>
+                            <div class="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] font-bold text-amber-900 mt-1.5">
+                                <span>🍌 ใช้ ${item.bananaRequired} หวี</span>
+                                <span>💰 ขายได้ ${unitPrice.toLocaleString()}/ชิ้น</span>
+                                <span>✨ +${item.exp} EXP</span>
+                            </div>
                         </div>
                     </div>
 
-                    ${!isToolUnlocked ? `
+                    ${!unlocked ? `
                         <button type="button" onclick="buyProcessingTool('${item.id}')" ${currentUser.coins < item.toolCost ? 'disabled' : ''}
-                                class="w-full btn-game bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-green-950 font-extrabold text-xs sm:text-sm py-3 rounded-2xl border-2 border-amber-700">
-                            🛠️ ซื้อ "${item.toolName}" (🪙 ${item.toolCost.toLocaleString()} เหรียญ)
+                                class="w-full btn-game bg-gradient-to-r from-yellow-400 to-amber-500 text-green-950 font-extrabold text-xs sm:text-sm py-2.5 rounded-xl border-2 border-amber-700">
+                            🛠️ ซื้อเครื่องมือปลดล็อก (🪙 ${item.toolCost.toLocaleString()} เหรียญ)
                         </button>
                     ` : `
-                        <div class="space-y-2">
-                            <div class="grid grid-cols-2 gap-2">
-                                <button type="button" onclick="craftProcessedItem('${item.id}')" ${!canCraft ? 'disabled' : ''}
-                                        class="btn-game bg-green-600 hover:bg-green-500 text-white font-extrabold text-xs sm:text-sm py-2.5 rounded-xl border-2 border-green-800">
-                                    ⚙️ แปรรูป (-${item.bananaRequired} หวี)
-                                </button>
-                                <button type="button" onclick="sellProcessedItem('${item.id}', true)" ${stockCount <= 0 ? 'disabled' : ''}
-                                        class="btn-game bg-yellow-400 hover:bg-yellow-300 text-green-950 font-extrabold text-xs sm:text-sm py-2.5 rounded-xl border-2 border-amber-600">
-                                    💵 ขาย (${stockCount > 0 ? `+${(sellPrice * stockCount).toLocaleString()}` : '0'})
-                                </button>
-                            </div>
-                            ${varietyCount > 1 && canCraft ? `
-                                <button type="button" onclick="openProcessModal('${item.id}')"
-                                        class="w-full text-xs font-bold text-green-800 bg-green-100 hover:bg-green-200 py-1.5 rounded-xl border border-green-300 transition">
-                                    🎯 เลือกสายพันธุ์กล้วยที่ใช้แปรรูปเอง
-                                </button>
-                            ` : ''}
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <button type="button" onclick="craftProcessedItem('${item.id}')" ${!canCraft ? 'disabled' : ''}
+                                    class="btn-game bg-green-600 hover:bg-green-500 text-white font-bold text-xs py-2 rounded-xl border border-green-800">
+                                🍳 ผลิตด่วน
+                            </button>
+                            <button type="button" onclick="openProcessModal('${item.id}')" ${!canCraft ? 'disabled' : ''}
+                                    class="btn-game bg-emerald-100 hover:bg-emerald-200 text-emerald-950 font-bold text-xs py-2 rounded-xl border border-emerald-500">
+                                🍌 เลือกพันธุ์
+                            </button>
+                            <button type="button" onclick="sellProcessedItem('${item.id}', false)" ${stock < 1 ? 'disabled' : ''}
+                                    class="btn-game bg-yellow-400 hover:bg-yellow-300 text-green-950 font-bold text-xs py-2 rounded-xl border border-amber-700">
+                                ขาย 1
+                            </button>
+                            <button type="button" onclick="sellProcessedItem('${item.id}', true)" ${stock < 1 ? 'disabled' : ''}
+                                    class="btn-game bg-amber-500 hover:bg-amber-400 text-white font-bold text-xs py-2 rounded-xl border border-amber-800">
+                                ขายหมด (${stock})
+                            </button>
                         </div>
                     `}
                 </div>`;
@@ -2202,82 +2855,1051 @@
         }
 
         /* =====================================================================
-           9. เอฟเฟกต์แจ้งเตือน UI (Toast Notification & Floating Text)
+           9. ระบบแจ้งเตือน Toast & ข้อความลอย
         ===================================================================== */
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
+            if (!container) return;
 
             const styles = {
-                success: 'bg-green-700 text-white border-yellow-300',
-                warning: 'bg-amber-500 text-green-950 border-white',
-                error: 'bg-red-600 text-white border-red-200',
-                levelup: 'bg-gradient-to-r from-yellow-400 via-amber-400 to-yellow-500 text-green-950 border-green-800 font-extrabold',
-                info: 'bg-slate-800 text-white border-green-400'
+                success: 'bg-emerald-600 text-white border-emerald-800',
+                error: 'bg-red-600 text-white border-red-800',
+                warning: 'bg-amber-400 text-green-950 border-amber-700',
+                levelup: 'bg-gradient-to-r from-yellow-300 via-amber-400 to-green-400 text-green-950 border-green-800',
+                info: 'bg-sky-600 text-white border-sky-800'
             };
 
-            toast.className = `${styles[type] || styles.info} border-2 rounded-2xl px-4 py-3 shadow-xl text-xs sm:text-sm font-bold transition-all duration-300 transform translate-y-2 opacity-0`;
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-2.5 rounded-2xl border-2 shadow-xl font-bold text-xs sm:text-sm transition-all duration-300 ${styles[type] || styles.info}`;
             toast.textContent = message;
             container.appendChild(toast);
 
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
             setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3400);
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                setTimeout(() => toast.remove(), 320);
+            }, 3200);
         }
 
         function spawnFloatingText(text, x, y, color = '#15803D') {
             const el = document.createElement('div');
-            el.className = 'floating-text text-sm sm:text-base bg-white/95 px-2.5 py-0.5 rounded-full border border-yellow-400';
-            el.style.left = `${Math.min(window.innerWidth - 180, Math.max(16, x - 50))}px`;
-            el.style.top = `${Math.max(60, y - 20)}px`;
+            el.className = 'floating-text text-sm sm:text-base';
+            el.style.left = `${Math.max(20, Math.min(window.innerWidth - 120, x - 35))}px`;
+            el.style.top = `${Math.max(20, y - 10)}px`;
             el.style.color = color;
             el.textContent = text;
             document.body.appendChild(el);
-            setTimeout(() => el.remove(), 1150);
+            setTimeout(() => el.remove(), 1200);
         }
 
-        function closeProcessModal() {
-            document.getElementById('process-select-modal').classList.add('hidden');
+        /* =====================================================================
+           9.5 ระบบเปลี่ยนรหัสผ่าน ลืมรหัสผ่าน และจัดการบัญชี
+        ===================================================================== */
+        function openAccountModal() {
+            if (!currentUser) return;
+            playSound('click');
+            document.getElementById('account-modal-avatar').innerHTML = getCharacterSVG(currentUser.gender);
+            document.getElementById('account-modal-name').textContent = currentUser.username;
+            document.getElementById('account-modal-meta').textContent = `Lv.${currentUser.level} • ${currentUser.gender === 'female' ? 'เพศหญิง' : 'เพศชาย'}`;
+            document.getElementById('account-modal-stats').textContent = `คะแนนรับกล้วยสูงสุด: ${(currentUser.minigameHighScore || 0).toLocaleString()} | ความน่าอยู่บ้าน: ${getHouseComfortScore()} แต้ม`;
+            document.getElementById('chg-recovery-input').value = currentUser.recoveryAnswer || '';
+            document.getElementById('chg-old-pass').value = '';
+            document.getElementById('chg-new-pass').value = '';
+            document.getElementById('chg-confirm-pass').value = '';
+            document.getElementById('chg-pass-msg').classList.add('hidden');
+            document.getElementById('account-modal').classList.remove('hidden');
+        }
+
+        function closeAccountModal() {
+            document.getElementById('account-modal').classList.add('hidden');
+        }
+
+        async function handleChangePassword(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+            const oldPass = document.getElementById('chg-old-pass').value.trim();
+            const newPass = document.getElementById('chg-new-pass').value.trim();
+            const confirmPass = document.getElementById('chg-confirm-pass').value.trim();
+            const msgBox = document.getElementById('chg-pass-msg');
+            const btn = document.getElementById('btn-chg-pass');
+
+            const showMsg = (text, ok) => {
+                msgBox.textContent = text;
+                msgBox.className = ok
+                    ? 'text-xs font-bold rounded-xl px-3 py-2 border bg-emerald-50 border-emerald-400 text-emerald-800'
+                    : 'text-xs font-bold rounded-xl px-3 py-2 border bg-red-50 border-red-300 text-red-700';
+                msgBox.classList.remove('hidden');
+            };
+
+            const oldHash = await hashPassword(oldPass);
+            if (currentUser.password !== oldPass && currentUser.password !== oldHash) {
+                showMsg('รหัสผ่านปัจจุบันไม่ถูกต้อง', false);
+                return;
+            }
+            if (newPass.length < 3) {
+                showMsg('รหัสผ่านใหม่ต้องมีอย่างน้อย 3 ตัวอักษร', false);
+                return;
+            }
+            if (newPass !== confirmPass) {
+                showMsg('รหัสผ่านใหม่และคำยืนยันไม่ตรงกัน', false);
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = '⏳ กำลังบันทึก...';
+            try {
+                currentUser.password = newPass;
+                saveLocalUser(currentUser, false);
+                await syncCurrentUserToTurso(false);
+                showMsg('✅ เปลี่ยนรหัสผ่านสำเร็จเรียบร้อย!', true);
+                playSound('levelup');
+                document.getElementById('chg-old-pass').value = '';
+                document.getElementById('chg-new-pass').value = '';
+                document.getElementById('chg-confirm-pass').value = '';
+                showToast('🔐 เปลี่ยนรหัสผ่านและอัปเดตฐานข้อมูลเรียบร้อย!', 'success');
+            } catch (err) {
+                showMsg('บันทึกลงเครื่องแล้ว แต่ซิงค์ออนไลน์ไม่สำเร็จชั่วคราว', true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '💾 บันทึกรหัสผ่านใหม่';
+            }
+        }
+
+        async function handleUpdateRecovery(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+            currentUser.recoveryAnswer = document.getElementById('chg-recovery-input').value.trim();
+            saveLocalUser(currentUser, false);
+            await syncCurrentUserToTurso(false);
+            playSound('coin');
+            showToast('🛟 บันทึกคำตอบกันลืมเรียบร้อยแล้ว!', 'success');
+        }
+
+        function openForgotPasswordModal() {
+            playSound('click');
+            document.getElementById('forgot-username').value = document.getElementById('login-username').value.trim();
+            document.getElementById('forgot-recovery').value = '';
+            document.getElementById('forgot-new-pass').value = '';
+            document.getElementById('forgot-confirm-pass').value = '';
+            document.getElementById('forgot-msg').classList.add('hidden');
+            document.getElementById('forgot-password-modal').classList.remove('hidden');
+        }
+
+        function closeForgotPasswordModal() {
+            document.getElementById('forgot-password-modal').classList.add('hidden');
+        }
+
+        async function handleForgotPassword(e) {
+            e.preventDefault();
+            const username = document.getElementById('forgot-username').value.trim();
+            const gender = document.querySelector('input[name="forgot-gender"]:checked')?.value || 'male';
+            const recoveryInput = document.getElementById('forgot-recovery').value.trim();
+            const newPass = document.getElementById('forgot-new-pass').value.trim();
+            const confirmPass = document.getElementById('forgot-confirm-pass').value.trim();
+            const msgBox = document.getElementById('forgot-msg');
+            const btn = document.getElementById('btn-forgot-submit');
+
+            const showForgotMsg = (text, ok) => {
+                msgBox.textContent = text;
+                msgBox.className = ok
+                    ? 'text-xs font-bold rounded-xl px-3 py-2 border bg-emerald-50 border-emerald-400 text-emerald-800'
+                    : 'text-xs font-bold rounded-xl px-3 py-2 border bg-red-50 border-red-300 text-red-700';
+                msgBox.classList.remove('hidden');
+            };
+
+            if (newPass.length < 3) {
+                showForgotMsg('รหัสผ่านใหม่ต้องมีอย่างน้อย 3 ตัวอักษร', false);
+                return;
+            }
+            if (newPass !== confirmPass) {
+                showForgotMsg('รหัสผ่านใหม่และคำยืนยันไม่ตรงกัน', false);
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = '⏳ กำลังตรวจสอบบัญชี...';
+
+            try {
+                const key = username.toLowerCase();
+                const localDB = getLocalUsersDB();
+                let foundUser = localDB[key] || null;
+                const remoteUser = await fetchUserFromTurso(username);
+                if (remoteUser) {
+                    if (!foundUser || (remoteUser.updatedAt || 0) >= (foundUser.updatedAt || 0)) {
+                        foundUser = remoteUser;
+                    }
+                }
+
+                if (!foundUser) {
+                    throw new Error('ไม่พบบัญชีผู้ใช้นี้ในระบบ');
+                }
+                if (foundUser.gender !== gender) {
+                    throw new Error('ข้อมูลเพศไม่ตรงกับบัญชีที่สมัครไว้');
+                }
+                if (foundUser.recoveryAnswer && foundUser.recoveryAnswer.trim() !== '') {
+                    if (foundUser.recoveryAnswer.trim().toLowerCase() !== recoveryInput.toLowerCase()) {
+                        throw new Error('คำตอบกันลืมไม่ถูกต้อง กรุณาลองอีกครั้ง');
+                    }
+                }
+
+                foundUser = normalizeLoadedUser(foundUser);
+                foundUser.password = newPass;
+                foundUser.updatedAt = Date.now();
+
+                const db = getLocalUsersDB();
+                db[key] = foundUser;
+                localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(db));
+
+                try {
+                    await syncUserRecordToTurso(foundUser);
+                } catch (syncErr) {
+                    console.warn('Reset sync fallback local:', syncErr);
+                }
+
+                showForgotMsg('✅ ตั้งรหัสผ่านใหม่เรียบร้อย! สามารถใช้เข้าสู่ระบบได้ทันที', true);
+                document.getElementById('login-username').value = foundUser.username;
+                document.getElementById('login-password').value = '';
+                playSound('levelup');
+                showToast('🔓 รีเซ็ตรหัสผ่านสำเร็จแล้ว!', 'success');
+                setTimeout(() => closeForgotPasswordModal(), 1200);
+            } catch (err) {
+                showForgotMsg(err.message, false);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔓 ตั้งรหัสผ่านใหม่';
+            }
+        }
+
+        /* =====================================================================
+           9.6 โหมดตกแต่งบ้าน (HOUSE DECORATION SYSTEM)
+        ===================================================================== */
+        function getHouseComfortScore() {
+            if (!currentUser?.houseDecor?.equipped) return 0;
+            const eq = currentUser.houseDecor.equipped;
+            let total = 0;
+            Object.values(eq).forEach(itemId => {
+                if (!itemId) return;
+                const found = HOUSE_DECOR_ITEMS.find(d => d.id === itemId);
+                if (found) total += found.comfort;
+            });
+            return total;
+        }
+
+        function getHouseComfortBonusPct() {
+            return Math.min(40, Math.floor(getHouseComfortScore() / 15));
+        }
+
+        function filterHouseCategory(cat) {
+            playSound('click');
+            houseFilterCat = cat;
+            document.querySelectorAll('.house-cat-btn').forEach(btn => {
+                const isActive = btn.getAttribute('data-cat') === cat;
+                btn.className = isActive
+                    ? 'house-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 bg-green-600 text-white border-green-800 shadow-sm'
+                    : 'house-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 bg-white text-green-900 border-green-300 hover:bg-green-50';
+            });
+            renderHouseView();
+        }
+
+        function buyHouseDecor(itemId) {
+            const item = HOUSE_DECOR_ITEMS.find(d => d.id === itemId);
+            if (!item || currentUser.houseDecor.owned.includes(itemId)) return;
+            if (currentUser.coins < item.cost) {
+                showToast(`🪙 เหรียญไม่พอ! ต้องใช้ ${item.cost.toLocaleString()} เหรียญ`, 'error');
+                return;
+            }
+            currentUser.coins -= item.cost;
+            currentUser.houseDecor.owned.push(itemId);
+            currentUser.houseDecor.equipped[item.slot] = itemId;
+            addExp(25);
+            playSound('levelup');
+            showToast(`${item.icon} ซื้อและจัดวาง "${item.name}" ในบ้านเรียบร้อย!`, 'success');
+            saveLocalUser(currentUser, false);
+            syncCurrentUserToTurso(false);
+            renderAllUI();
+        }
+
+        function toggleEquipDecor(itemId) {
+            const item = HOUSE_DECOR_ITEMS.find(d => d.id === itemId);
+            if (!item || !currentUser.houseDecor.owned.includes(itemId)) return;
+            playSound('click');
+
+            const isEquipped = currentUser.houseDecor.equipped[item.slot] === itemId;
+            if (isEquipped && item.slot !== 'wall' && item.slot !== 'floor') {
+                currentUser.houseDecor.equipped[item.slot] = null;
+                showToast(`เก็บ "${item.name}" เข้าคลังแล้ว`, 'info');
+            } else {
+                currentUser.houseDecor.equipped[item.slot] = itemId;
+                showToast(`✨ จัดวาง "${item.name}" เรียบร้อย!`, 'success');
+            }
+            saveLocalUser(currentUser, true);
+            renderAllUI();
+        }
+
+        function renderHouseView() {
+            if (!currentUser || !currentUser.houseDecor) return;
+            const score = getHouseComfortScore();
+            const bonusPct = getHouseComfortBonusPct();
+            const badge = document.getElementById('house-comfort-badge');
+            if (badge) badge.textContent = `${score} แต้ม (+${bonusPct}% EXP)`;
+
+            renderHouseStage();
+
+            const grid = document.getElementById('house-decor-grid');
+            if (!grid) return;
+            const filtered = houseFilterCat === 'all'
+                ? HOUSE_DECOR_ITEMS
+                : HOUSE_DECOR_ITEMS.filter(d => d.category === houseFilterCat);
+
+            grid.innerHTML = filtered.map(item => {
+                const owned = currentUser.houseDecor.owned.includes(item.id);
+                const equipped = currentUser.houseDecor.equipped[item.slot] === item.id;
+
+                return `
+                <div class="rounded-2xl border-2 ${equipped ? 'border-green-600 bg-green-50/90 shadow-md' : owned ? 'border-amber-400 bg-yellow-50/70' : 'border-gray-200 bg-white'} p-3.5 flex flex-col justify-between gap-2.5">
+                    <div class="flex items-start gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-yellow-100 border-2 border-green-400 flex items-center justify-center text-2xl shrink-0">
+                            ${item.icon}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="font-extrabold text-green-950 text-sm">${item.name}</span>
+                                ${equipped ? `<span class="bg-green-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">ใช้อยู่</span>` : ''}
+                            </div>
+                            <p class="text-[11px] text-gray-600 mt-0.5">${item.desc}</p>
+                            <div class="text-[11px] font-bold text-emerald-700 mt-1">✨ ความน่าอยู่ +${item.comfort} แต้ม</div>
+                        </div>
+                    </div>
+
+                    ${!owned ? `
+                        <button type="button" onclick="buyHouseDecor('${item.id}')" ${currentUser.coins < item.cost ? 'disabled' : ''}
+                                class="w-full btn-game bg-gradient-to-r from-yellow-400 to-amber-500 text-green-950 font-extrabold text-xs py-2.5 rounded-xl border border-amber-700">
+                            🛍️ ซื้อ (🪙 ${item.cost.toLocaleString()} เหรียญ)
+                        </button>
+                    ` : `
+                        <button type="button" onclick="toggleEquipDecor('${item.id}')"
+                                class="w-full btn-game ${equipped ? (item.slot === 'wall' || item.slot === 'floor' ? 'bg-emerald-700 text-white border-emerald-900' : 'bg-gray-200 text-gray-800 border-gray-400') : 'bg-green-600 text-white border-green-800'} font-bold text-xs py-2 rounded-xl border">
+                            ${equipped ? (item.slot === 'wall' || item.slot === 'floor' ? '✅ กำลังใช้งาน' : '📦 เก็บเข้าคลัง') : '✨ นำมาตกแต่งบ้าน'}
+                        </button>
+                    `}
+                </div>`;
+            }).join('');
+        }
+
+        function renderHouseStage() {
+            const stage = document.getElementById('house-preview-stage');
+            if (!stage) return;
+            const eq = currentUser.houseDecor.equipped;
+            const wallItem = HOUSE_DECOR_ITEMS.find(d => d.id === eq.wall) || HOUSE_DECOR_ITEMS[0];
+            const floorItem = HOUSE_DECOR_ITEMS.find(d => d.id === eq.floor) || HOUSE_DECOR_ITEMS[4];
+            const lamp = eq.decor_lamp ? HOUSE_DECOR_ITEMS.find(d => d.id === eq.decor_lamp) : null;
+            const wallFrame = eq.decor_wall ? HOUSE_DECOR_ITEMS.find(d => d.id === eq.decor_wall) : null;
+            const fLeft = eq.furniture_left ? HOUSE_DECOR_ITEMS.find(d => d.id === eq.furniture_left) : null;
+            const fCenter = eq.furniture_center ? HOUSE_DECOR_ITEMS.find(d => d.id === eq.furniture_center) : null;
+            const fRight = eq.furniture_right ? HOUSE_DECOR_ITEMS.find(d => d.id === eq.furniture_right) : null;
+            const pet = eq.decor_pet ? HOUSE_DECOR_ITEMS.find(d => d.id === eq.decor_pet) : null;
+
+            stage.innerHTML = `
+                <!-- ผนังบ้าน -->
+                <div class="absolute inset-x-0 top-0 h-[63%] ${wallItem.cssClass || 'wall-bamboo'} transition-all duration-300">
+                    <!-- หน้าต่างมองเห็นสวนกล้วย -->
+                    <div class="absolute left-1/2 -translate-x-1/2 top-6 sm:top-8 w-28 sm:w-40 h-20 sm:h-28 rounded-2xl border-4 border-amber-800 bg-gradient-to-b from-sky-300 to-green-200 overflow-hidden shadow-inner">
+                        <div class="absolute top-2 right-3 w-6 h-6 rounded-full bg-yellow-300"></div>
+                        <div class="absolute -bottom-2 left-2 text-3xl sm:text-4xl">🌴</div>
+                        <div class="absolute -bottom-2 right-3 text-2xl sm:text-3xl">🍌</div>
+                        <div class="absolute inset-x-0 top-1/2 h-1 bg-amber-800/80"></div>
+                        <div class="absolute inset-y-0 left-1/2 w-1 bg-amber-800/80"></div>
+                    </div>
+
+                    <!-- โคมไฟห้อยเพดาน -->
+                    ${lamp ? `
+                        <div class="absolute top-0 left-[22%] flex flex-col items-center lamp-glow">
+                            <div class="w-1 h-7 sm:h-9 bg-amber-900"></div>
+                            <div class="relative bg-yellow-300/60 rounded-full p-2 shadow-[0_0_25px_12px_rgba(253,224,71,0.7)] text-2xl sm:text-3xl">${lamp.icon}</div>
+                        </div>
+                    ` : ''}
+
+                    <!-- กรอบรูปแขวนผนัง -->
+                    ${wallFrame ? `
+                        <div class="absolute top-8 sm:top-10 right-[12%] sm:right-[16%] bg-amber-100 border-4 border-amber-800 rounded-xl p-2 shadow-md text-center">
+                            <div class="text-2xl sm:text-3xl">${wallFrame.icon}</div>
+                            <div class="text-[9px] font-bold text-amber-900">ตำนานสวน</div>
+                        </div>
+                    ` : ''}
+
+                    <!-- ป้ายชื่อบ้าน -->
+                    <div class="absolute top-3 left-3 bg-white/85 border-2 border-green-700 rounded-xl px-2.5 py-1 text-[10px] sm:text-xs font-extrabold text-green-950 shadow-sm">
+                        🏠 บ้านของ${escapeHtml(currentUser.username)}
+                    </div>
+                </div>
+
+                <!-- คิ้วบัวไม้กั้นผนังและพื้น -->
+                <div class="absolute inset-x-0 top-[63%] h-3 bg-amber-900 shadow z-10"></div>
+
+                <!-- พื้นบ้าน -->
+                <div class="absolute inset-x-0 bottom-0 h-[37%] ${floorItem.cssClass || 'floor-wood'} transition-all duration-300"></div>
+
+                <!-- ของตกแต่ง เฟอร์นิเจอร์ ตัวละคร และสัตว์เลี้ยง -->
+                <div class="absolute inset-x-0 bottom-3 sm:bottom-5 z-20 flex items-end justify-around px-3 sm:px-8">
+                    <!-- เฟอร์นิเจอร์ซ้าย -->
+                    <div class="flex flex-col items-center">
+                        ${fLeft ? `<span class="text-5xl sm:text-6xl drop-shadow-lg">${fLeft.icon}</span><div class="w-12 h-2.5 bg-black/25 rounded-full blur-[2px]"></div>` : `<div class="w-12"></div>`}
+                    </div>
+
+                    <!-- เฟอร์นิเจอร์กลาง -->
+                    <div class="flex flex-col items-center">
+                        ${fCenter ? `<span class="text-4xl sm:text-5xl drop-shadow-lg">${fCenter.icon}</span><div class="w-10 h-2 bg-black/25 rounded-full blur-[2px]"></div>` : ''}
+                    </div>
+
+                    <!-- ตัวละครผู้เล่นยืนในบ้าน -->
+                    <div class="flex flex-col items-center -mb-1">
+                        <div class="w-20 h-20 sm:w-28 sm:h-28 drop-shadow-xl">${getCharacterSVG(currentUser.gender)}</div>
+                        <div class="w-16 h-3 bg-black/30 rounded-full blur-[2px]"></div>
+                    </div>
+
+                    <!-- สัตว์เลี้ยง -->
+                    <div class="flex flex-col items-center">
+                        ${pet ? `<span class="text-4xl sm:text-5xl pet-bob drop-shadow-lg">${pet.icon}</span><div class="w-10 h-2 bg-black/25 rounded-full blur-[2px]"></div>` : ''}
+                    </div>
+
+                    <!-- ต้นไม้ / ชั้นวางขวา -->
+                    <div class="flex flex-col items-center">
+                        ${fRight ? `<span class="text-5xl sm:text-6xl drop-shadow-lg">${fRight.icon}</span><div class="w-12 h-2.5 bg-black/25 rounded-full blur-[2px]"></div>` : `<div class="w-12"></div>`}
+                    </div>
+                </div>
+            `;
+        }
+
+        /* =====================================================================
+           9.7 ระบบเนื้อเรื่องเกม (STORY CHAPTERS & REWARDS)
+        ===================================================================== */
+        function isChapterUnlocked(ch) {
+            if (!currentUser) return false;
+            if (ch.id === 'ch1') return true;
+            if (ch.id === 'ch2') return currentUser.unlockedTools.length >= 1 || currentUser.level >= 2;
+            if (ch.id === 'ch3') return (currentUser.houseDecor?.owned?.length || 0) > 2 || currentUser.level >= 3;
+            if (ch.id === 'ch4') return (currentUser.minigamePlays || 0) >= 1 || currentUser.level >= 4;
+            if (ch.id === 'ch5') return currentUser.level >= 7;
+            return false;
+        }
+
+        function updateStoryBadge() {
+            const dot = document.getElementById('badge-story-unclaimed');
+            if (!dot || !currentUser) return;
+            const hasUnclaimed = STORY_CHAPTERS.some(ch => isChapterUnlocked(ch) && !currentUser.claimedChapters.includes(ch.id));
+            dot.classList.toggle('hidden', !hasUnclaimed);
+        }
+
+        function claimChapterReward(chapterId) {
+            const ch = STORY_CHAPTERS.find(c => c.id === chapterId);
+            if (!ch || !isChapterUnlocked(ch) || currentUser.claimedChapters.includes(chapterId)) return;
+
+            currentUser.claimedChapters.push(chapterId);
+            currentUser.coins += ch.rewards.coins;
+            currentUser.seeds[ch.rewards.seedId] = (currentUser.seeds[ch.rewards.seedId] || 0) + ch.rewards.seedQty;
+            addExp(ch.rewards.exp);
+
+            const seedInfo = BANANA_TYPES.find(b => b.id === ch.rewards.seedId);
+            playSound('levelup');
+            showToast(`🎁 รับรางวัล${ch.title}: +${ch.rewards.coins} เหรียญ, +${ch.rewards.exp} EXP, เมล็ด${seedInfo?.name || ''} x${ch.rewards.seedQty}!`, 'levelup');
+            saveLocalUser(currentUser, false);
+            syncCurrentUserToTurso(false);
+            renderAllUI();
+        }
+
+        function renderStoryView() {
+            const list = document.getElementById('story-chapters-list');
+            const progressEl = document.getElementById('story-progress-text');
+            if (!list || !currentUser) return;
+
+            const unlockedCount = STORY_CHAPTERS.filter(isChapterUnlocked).length;
+            if (progressEl) progressEl.textContent = `${unlockedCount} / ${STORY_CHAPTERS.length} บท`;
+
+            list.innerHTML = STORY_CHAPTERS.map(ch => {
+                const unlocked = isChapterUnlocked(ch);
+                const claimed = currentUser.claimedChapters.includes(ch.id);
+                const seedInfo = BANANA_TYPES.find(b => b.id === ch.rewards.seedId);
+
+                return `
+                <div class="rounded-3xl border-2 ${unlocked ? 'border-amber-400 story-card shadow-md' : 'border-gray-300 bg-gray-100 opacity-80'} p-4 sm:p-5 flex flex-col sm:flex-row gap-4 items-start">
+                    <div class="w-14 h-14 rounded-2xl ${unlocked ? 'bg-yellow-300 border-2 border-green-700' : 'bg-gray-300 border-2 border-gray-400'} flex items-center justify-center text-3xl shrink-0">
+                        ${unlocked ? ch.icon : '🔒'}
+                    </div>
+                    <div class="flex-1 space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="font-extrabold text-base sm:text-lg text-green-950">${ch.title}</h3>
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${unlocked ? 'bg-green-600 text-white' : 'bg-gray-500 text-white'}">
+                                ${unlocked ? 'ปลดล็อกแล้ว' : ch.conditionText}
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm ${unlocked ? 'text-green-900 leading-relaxed' : 'text-gray-500 italic'}">
+                            ${unlocked ? ch.text : 'ทำตามเงื่อนไขเพื่อเปิดอ่านเนื้อเรื่องบทนี้และรับของรางวัลพิเศษ!'}
+                        </p>
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                            <span class="text-xs font-bold text-amber-900 bg-white/85 px-3 py-1 rounded-xl border border-amber-300">
+                                🎁 รางวัล: 🪙 ${ch.rewards.coins} | ✨ ${ch.rewards.exp} EXP | 🌱 ${seedInfo?.name || ''} x${ch.rewards.seedQty}
+                            </span>
+                            ${unlocked && !claimed ? `
+                                <button type="button" onclick="claimChapterReward('${ch.id}')"
+                                        class="btn-game bg-gradient-to-r from-yellow-400 to-amber-500 text-green-950 font-extrabold text-xs sm:text-sm px-4 py-2 rounded-xl border-2 border-green-800">
+                                    🎁 รับรางวัลบทนี้
+                                </button>
+                            ` : claimed ? `
+                                <span class="text-xs font-extrabold text-emerald-700 bg-emerald-100 border border-emerald-300 px-3 py-1.5 rounded-xl">✅ รับรางวัลแล้ว</span>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        /* =====================================================================
+           9.8 มินิเกมควบคุมตะกร้าเก็บกล้วยที่หล่นจากฟ้า (HTML5 Canvas)
+        ===================================================================== */
+        function initMinigameControls() {
+            if (mgInitialized) return;
+            mgInitialized = true;
+
+            const canvas = document.getElementById('banana-catch-canvas');
+            const btnLeft = document.getElementById('mg-btn-left');
+            const btnRight = document.getElementById('mg-btn-right');
+
+            window.addEventListener('keydown', (e) => {
+                if (activeGameTab !== 'minigame') return;
+                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                    mgKeys.left = true;
+                    mgState.basketTargetX = null;
+                    e.preventDefault();
+                } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                    mgKeys.right = true;
+                    mgState.basketTargetX = null;
+                    e.preventDefault();
+                }
+            });
+            window.addEventListener('keyup', (e) => {
+                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') mgKeys.left = false;
+                if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') mgKeys.right = false;
+            });
+
+            if (canvas) {
+                const moveToClientX = (clientX) => {
+                    if (!mgRunning || mgPaused) return;
+                    const rect = canvas.getBoundingClientRect();
+                    mgState.basketTargetX = Math.max(40, Math.min(mgWidth - 40, clientX - rect.left));
+                };
+                canvas.addEventListener('mousemove', (e) => moveToClientX(e.clientX));
+                canvas.addEventListener('touchstart', (e) => {
+                    if (e.touches[0]) moveToClientX(e.touches[0].clientX);
+                    e.preventDefault();
+                }, { passive: false });
+                canvas.addEventListener('touchmove', (e) => {
+                    if (e.touches[0]) moveToClientX(e.touches[0].clientX);
+                    e.preventDefault();
+                }, { passive: false });
+            }
+
+            const bindHoldBtn = (el, dir) => {
+                if (!el) return;
+                const onDown = (e) => { e.preventDefault(); mgTouchBtns[dir] = true; mgState.basketTargetX = null; };
+                const onUp = () => { mgTouchBtns[dir] = false; };
+                el.addEventListener('pointerdown', onDown);
+                el.addEventListener('pointerup', onUp);
+                el.addEventListener('pointerleave', onUp);
+                el.addEventListener('pointercancel', onUp);
+            };
+            bindHoldBtn(btnLeft, 'left');
+            bindHoldBtn(btnRight, 'right');
+
+            window.addEventListener('resize', () => {
+                if (activeGameTab === 'minigame') {
+                    resizeMinigameCanvas();
+                    drawMinigameScene();
+                }
+            });
+
+            mgState.clouds = [
+                { x: 90, y: 55, r: 28, speed: 14 },
+                { x: 340, y: 82, r: 22, speed: 19 },
+                { x: 560, y: 48, r: 32, speed: 11 }
+            ];
+        }
+
+        function resizeMinigameCanvas() {
+            const wrap = document.getElementById('minigame-canvas-wrap');
+            const canvas = document.getElementById('banana-catch-canvas');
+            if (!wrap || !canvas) return;
+            const rect = wrap.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return;
+
+            const dpr = window.devicePixelRatio || 1;
+            mgWidth = rect.width;
+            mgHeight = rect.height;
+            canvas.width = Math.round(mgWidth * dpr);
+            canvas.height = Math.round(mgHeight * dpr);
+
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            mgState.basketX = Math.max(45, Math.min(mgWidth - 45, mgState.basketX || mgWidth / 2));
+        }
+
+        function startMinigame() {
+            if (!currentUser) return;
+            playSound('harvest');
+            resizeMinigameCanvas();
+
+            mgState.score = 0;
+            mgState.timeLeft = 45;
+            mgState.hearts = 3;
+            mgState.combo = 0;
+            mgState.maxCombo = 0;
+            mgState.caughtCount = 0;
+            mgState.coinsEarned = 0;
+            mgState.expEarned = 0;
+            mgState.basketX = mgWidth / 2;
+            mgState.basketTargetX = null;
+            mgState.basketTilt = 0;
+            mgState.basketBounce = 0;
+            mgState.items = [];
+            mgState.particles = [];
+            mgState.popups = [];
+            mgSpawnTimer = 0.4;
+
+            mgRunning = true;
+            mgPaused = false;
+            document.getElementById('minigame-overlay').classList.add('hidden');
+            const pauseBtn = document.getElementById('mg-btn-pause');
+            if (pauseBtn) {
+                pauseBtn.disabled = false;
+                pauseBtn.textContent = '⏸️ พักเกม';
+            }
+
+            updateMinigameHud();
+            mgLastTs = performance.now();
+            if (mgRafId) cancelAnimationFrame(mgRafId);
+            mgRafId = requestAnimationFrame(minigameLoop);
+        }
+
+        function togglePauseMinigame() {
+            if (!mgRunning) return;
+            mgPaused = !mgPaused;
+            const pauseBtn = document.getElementById('mg-btn-pause');
+            if (pauseBtn) pauseBtn.textContent = mgPaused ? '▶️ เล่นต่อ' : '⏸️ พักเกม';
+            if (!mgPaused) {
+                mgLastTs = performance.now();
+                mgRafId = requestAnimationFrame(minigameLoop);
+            } else {
+                drawMinigameScene();
+            }
+        }
+
+        function stopMinigame() {
+            mgRunning = false;
+            mgPaused = false;
+            mgKeys.left = false;
+            mgKeys.right = false;
+            mgTouchBtns.left = false;
+            mgTouchBtns.right = false;
+            if (mgRafId) {
+                cancelAnimationFrame(mgRafId);
+                mgRafId = null;
+            }
+            const pauseBtn = document.getElementById('mg-btn-pause');
+            if (pauseBtn) {
+                pauseBtn.disabled = true;
+                pauseBtn.textContent = '⏸️ พักเกม';
+            }
+            const overlay = document.getElementById('minigame-overlay');
+            if (overlay) overlay.classList.remove('hidden');
+        }
+
+        function spawnFallingObject() {
+            const roll = Math.random();
+            let obj;
+            const speedBoost = 1 + (45 - mgState.timeLeft) * 0.016;
+
+            if (roll < 0.44) {
+                obj = { type: 'namwa', icon: '🍌', score: 10, coins: 3, exp: 2, radius: 22, vy: (155 + Math.random() * 55) * speedBoost };
+            } else if (roll < 0.67) {
+                obj = { type: 'homthong', icon: '✨', score: 25, coins: 8, exp: 5, radius: 23, vy: (185 + Math.random() * 65) * speedBoost };
+            } else if (roll < 0.74) {
+                obj = { type: 'gold', icon: '🌟', score: 60, coins: 22, exp: 14, radius: 24, vy: (220 + Math.random() * 60) * speedBoost };
+            } else if (roll < 0.79) {
+                obj = { type: 'clock', icon: '⏰', score: 10, coins: 0, exp: 2, radius: 22, vy: 165 * speedBoost };
+            } else if (roll < 0.91) {
+                obj = { type: 'rock', icon: '🪨', score: 0, coins: 0, exp: 0, radius: 21, vy: (185 + Math.random() * 75) * speedBoost, hazard: true };
+            } else {
+                obj = { type: 'beetle', icon: '🪲', score: 0, coins: 0, exp: 0, radius: 20, vy: (195 + Math.random() * 65) * speedBoost, hazard: true };
+            }
+
+            obj.x = 34 + Math.random() * Math.max(40, mgWidth - 68);
+            obj.y = -28;
+            obj.rot = Math.random() * Math.PI * 2;
+            obj.rotSpeed = (Math.random() - 0.5) * 3.2;
+            mgState.items.push(obj);
+        }
+
+        function minigameLoop(ts) {
+            if (!mgRunning || mgPaused) return;
+            const dt = Math.min(0.05, Math.max(0.001, (ts - mgLastTs) / 1000));
+            mgLastTs = ts;
+
+            mgState.timeLeft = Math.max(0, mgState.timeLeft - dt);
+            if (mgState.timeLeft <= 0 || mgState.hearts <= 0) {
+                endMinigame();
+                return;
+            }
+
+            const moveSpeed = Math.max(360, mgWidth * 0.78);
+            const prevX = mgState.basketX;
+            if (mgKeys.left || mgTouchBtns.left) {
+                mgState.basketX -= moveSpeed * dt;
+            } else if (mgKeys.right || mgTouchBtns.right) {
+                mgState.basketX += moveSpeed * dt;
+            } else if (mgState.basketTargetX !== null) {
+                const diff = mgState.basketTargetX - mgState.basketX;
+                mgState.basketX += diff * Math.min(1, dt * 15);
+            }
+            mgState.basketX = Math.max(48, Math.min(mgWidth - 48, mgState.basketX));
+            mgState.basketTilt = Math.max(-0.22, Math.min(0.22, (mgState.basketX - prevX) * 0.02));
+            mgState.basketBounce = Math.max(0, mgState.basketBounce - dt * 6);
+
+            mgState.clouds.forEach(c => {
+                c.x += c.speed * dt;
+                if (c.x - c.r * 2 > mgWidth) c.x = -c.r * 2;
+            });
+
+            mgSpawnTimer -= dt;
+            if (mgSpawnTimer <= 0) {
+                spawnFallingObject();
+                const baseInterval = Math.max(0.36, 0.78 - (45 - mgState.timeLeft) * 0.008);
+                mgSpawnTimer = baseInterval + Math.random() * 0.25;
+            }
+
+            const basketY = mgHeight - 54;
+            const catchHalfW = 48;
+            for (let i = mgState.items.length - 1; i >= 0; i--) {
+                const it = mgState.items[i];
+                it.y += it.vy * dt;
+                it.rot += it.rotSpeed * dt;
+
+                const caught = Math.abs(it.x - mgState.basketX) <= catchHalfW + it.radius * 0.45 &&
+                               it.y + it.radius * 0.4 >= basketY - 22 &&
+                               it.y - it.radius * 0.4 <= basketY + 26;
+
+                if (caught) {
+                    handleMinigameCatch(it);
+                    mgState.items.splice(i, 1);
+                    continue;
+                }
+                if (it.y > mgHeight + 35) {
+                    if (!it.hazard && it.type !== 'clock') {
+                        mgState.combo = 0;
+                    }
+                    mgState.items.splice(i, 1);
+                }
+            }
+
+            for (let i = mgState.particles.length - 1; i >= 0; i--) {
+                const p = mgState.particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 260 * dt;
+                p.life -= dt;
+                if (p.life <= 0) mgState.particles.splice(i, 1);
+            }
+            for (let i = mgState.popups.length - 1; i >= 0; i--) {
+                const pop = mgState.popups[i];
+                pop.y -= 48 * dt;
+                pop.life -= dt;
+                if (pop.life <= 0) mgState.popups.splice(i, 1);
+            }
+
+            updateMinigameHud();
+            drawMinigameScene();
+            mgRafId = requestAnimationFrame(minigameLoop);
+        }
+
+        function handleMinigameCatch(it) {
+            const basketY = mgHeight - 68;
+            if (it.hazard) {
+                mgState.hearts -= 1;
+                mgState.combo = 0;
+                mgState.basketBounce = 1;
+                playSound('click');
+                mgState.popups.push({ text: 'โอ๊ย! -1 ❤️', x: it.x, y: basketY, color: '#DC2626', life: 0.9 });
+                return;
+            }
+
+            if (it.type === 'clock') {
+                mgState.timeLeft = Math.min(60, mgState.timeLeft + 5);
+                mgState.score += it.score;
+                playSound('water');
+                mgState.popups.push({ text: '+5 วิ ⏰', x: it.x, y: basketY, color: '#0284C7', life: 0.9 });
+                return;
+            }
+
+            mgState.combo += 1;
+            mgState.maxCombo = Math.max(mgState.maxCombo, mgState.combo);
+            const mult = mgState.combo >= 10 ? 3 : mgState.combo >= 5 ? 2 : 1;
+            const gainedScore = it.score * mult;
+            const gainedCoins = Math.round(it.coins * (1 + (mult - 1) * 0.4));
+
+            mgState.score += gainedScore;
+            mgState.coinsEarned += gainedCoins;
+            mgState.expEarned += it.exp;
+            mgState.caughtCount += 1;
+            mgState.basketBounce = 1;
+
+            playSound(it.type === 'gold' ? 'levelup' : 'coin');
+            mgState.popups.push({
+                text: `+${gainedScore}${mult > 1 ? ` (x${mult})` : ''}`,
+                x: it.x,
+                y: basketY,
+                color: it.type === 'gold' ? '#D97706' : '#15803D',
+                life: 0.85
+            });
+
+            for (let k = 0; k < (it.type === 'gold' ? 12 : 6); k++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 70 + Math.random() * 110;
+                mgState.particles.push({
+                    x: it.x,
+                    y: basketY,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 60,
+                    color: k % 2 === 0 ? '#FACC15' : '#4ADE80',
+                    r: 4 + Math.random() * 3,
+                    life: 0.45
+                });
+            }
+        }
+
+        function updateMinigameHud() {
+            const mult = mgState.combo >= 10 ? 3 : mgState.combo >= 5 ? 2 : 1;
+            document.getElementById('mg-hud-score').textContent = mgState.score.toLocaleString();
+            document.getElementById('mg-hud-time').textContent = `${Math.ceil(mgState.timeLeft)} วิ`;
+            document.getElementById('mg-hud-hearts').textContent = '❤️'.repeat(Math.max(0, mgState.hearts)) + '🤍'.repeat(Math.max(0, 3 - mgState.hearts));
+            document.getElementById('mg-hud-combo').textContent = `x${mult} (${mgState.combo})`;
+        }
+
+        function drawMinigameScene() {
+            const canvas = document.getElementById('banana-catch-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, mgHeight);
+            skyGrad.addColorStop(0, '#7DD3FC');
+            skyGrad.addColorStop(0.58, '#FEF9C3');
+            skyGrad.addColorStop(1, '#BBF7D0');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, mgWidth, mgHeight);
+
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.55)';
+            ctx.beginPath();
+            ctx.arc(mgWidth - 65, 58, 36, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(255,255,255,0.88)';
+            mgState.clouds.forEach(c => {
+                ctx.beginPath();
+                ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+                ctx.arc(c.x + c.r * 0.85, c.y + 4, c.r * 0.78, 0, Math.PI * 2);
+                ctx.arc(c.x - c.r * 0.85, c.y + 6, c.r * 0.72, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.fillStyle = '#22C55E';
+            ctx.fillRect(0, mgHeight - 36, mgWidth, 36);
+            ctx.fillStyle = '#15803D';
+            ctx.fillRect(0, mgHeight - 38, mgWidth, 6);
+
+            ctx.font = '56px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText('🌴', 28, mgHeight - 24);
+            ctx.fillText('🌴', mgWidth - 28, mgHeight - 24);
+
+            mgState.items.forEach(it => {
+                ctx.save();
+                ctx.translate(it.x, it.y);
+                ctx.rotate(it.rot * 0.35);
+
+                if (it.type === 'gold') {
+                    ctx.fillStyle = 'rgba(253, 224, 71, 0.65)';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 26, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (it.type === 'homthong') {
+                    ctx.fillStyle = 'rgba(250, 204, 21, 0.45)';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.font = '34px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(it.type === 'homthong' ? '🍌' : it.icon, 0, 0);
+                if (it.type === 'homthong') {
+                    ctx.font = '15px sans-serif';
+                    ctx.fillText('✨', 14, -14);
+                }
+                ctx.restore();
+            });
+
+            const bx = mgState.basketX;
+            const by = mgHeight - 54;
+            const scaleY = 1 - mgState.basketBounce * 0.14;
+            const scaleX = 1 + mgState.basketBounce * 0.14;
+
+            ctx.save();
+            ctx.translate(bx, by);
+            ctx.rotate(mgState.basketTilt);
+            ctx.scale(scaleX, scaleY);
+
+            ctx.fillStyle = 'rgba(20, 83, 45, 0.25)';
+            ctx.beginPath();
+            ctx.ellipse(0, 26, 44, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = currentUser?.gender === 'female' ? '#F43F5E' : '#16A34A';
+            ctx.beginPath();
+            ctx.arc(0, -18, 16, Math.PI, 0);
+            ctx.fill();
+            ctx.fillStyle = '#FACC15';
+            ctx.beginPath();
+            ctx.ellipse(0, -17, 26, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#B45309';
+            ctx.strokeStyle = '#451A03';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(-44, -12);
+            ctx.lineTo(44, -12);
+            ctx.lineTo(32, 22);
+            ctx.lineTo(-32, 22);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.strokeStyle = '#F59E0B';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-40, 0); ctx.lineTo(40, 0);
+            ctx.moveTo(-36, 11); ctx.lineTo(36, 11);
+            ctx.moveTo(-18, -12); ctx.lineTo(-14, 22);
+            ctx.moveTo(0, -12); ctx.lineTo(0, 22);
+            ctx.moveTo(18, -12); ctx.lineTo(14, 22);
+            ctx.stroke();
+
+            ctx.fillStyle = '#D97706';
+            ctx.fillRect(-48, -17, 96, 9);
+            ctx.strokeRect(-48, -17, 96, 9);
+            ctx.restore();
+
+            mgState.particles.forEach(p => {
+                ctx.globalAlpha = Math.max(0, p.life * 2);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+
+            mgState.popups.forEach(pop => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, pop.life);
+                ctx.font = 'bold 17px Prompt, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 4;
+                ctx.strokeText(pop.text, pop.x, pop.y);
+                ctx.fillStyle = pop.color;
+                ctx.fillText(pop.text, pop.x, pop.y);
+                ctx.restore();
+            });
+
+            if (mgPaused) {
+                ctx.fillStyle = 'rgba(0,0,0,0.45)';
+                ctx.fillRect(0, 0, mgWidth, mgHeight);
+                ctx.fillStyle = '#FEF08A';
+                ctx.font = 'bold 28px Prompt, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('⏸️ พักเกมชั่วคราว', mgWidth / 2, mgHeight / 2);
+            }
+        }
+
+        function endMinigame() {
+            stopMinigame();
+            const bonusMult = getLevelPriceMultiplier(currentUser.level);
+            const totalCoins = Math.round(mgState.coinsEarned * bonusMult) + (mgState.score > 0 ? 10 : 0);
+            const totalExp = mgState.expEarned + Math.floor(mgState.score / 15);
+            const isNewHigh = mgState.score > (currentUser.minigameHighScore || 0);
+
+            if (isNewHigh) currentUser.minigameHighScore = mgState.score;
+            currentUser.minigamePlays = (currentUser.minigamePlays || 0) + 1;
+            currentUser.coins += totalCoins;
+            addExp(totalExp);
+
+            saveLocalUser(currentUser, false);
+            syncCurrentUserToTurso(false);
+            renderAllUI();
+
+            playSound('levelup');
+            showToast(`🧺 จบรอบ! รับรางวัล +${totalCoins.toLocaleString()} เหรียญ และ +${totalExp} EXP`, 'success');
+
+            const card = document.getElementById('minigame-overlay-card');
+            card.innerHTML = `
+                <div class="text-4xl">${isNewHigh ? '🏆🎉' : '🧺✨'}</div>
+                <h3 class="text-xl font-extrabold text-green-950">${isNewHigh ? 'สถิติใหม่สุดยอด!' : 'สรุปผลการเก็บกล้วย'}</h3>
+                <div class="bg-yellow-50 border-2 border-amber-300 rounded-2xl p-3 text-sm space-y-1 text-left">
+                    <div class="flex justify-between"><span>⭐ คะแนนรวม:</span><span class="font-black text-green-950">${mgState.score.toLocaleString()}</span></div>
+                    <div class="flex justify-between"><span>🍌 รับกล้วยได้:</span><span class="font-bold">${mgState.caughtCount} ชิ้น (คอมโบสูงสุด ${mgState.maxCombo})</span></div>
+                    <div class="flex justify-between"><span>🪙 เหรียญรางวัล:</span><span class="font-black text-amber-700">+${totalCoins.toLocaleString()}</span></div>
+                    <div class="flex justify-between"><span>✨ EXP ที่ได้รับ:</span><span class="font-black text-emerald-700">+${totalExp}</span></div>
+                </div>
+                <button type="button" onclick="startMinigame()"
+                        class="w-full btn-game bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-green-950 font-extrabold text-base py-3 rounded-2xl border-2 border-green-800">
+                    🔄 เล่นอีกรอบ!
+                </button>
+            `;
+            document.getElementById('minigame-overlay').classList.remove('hidden');
         }
 
         /* =====================================================================
            10. เริ่มต้นทำงานเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
         ===================================================================== */
         window.onload = async function () {
-            // ล้างค่าตั้งค่าฐานข้อมูลเก่าในเครื่อง (ถ้ามี) เพื่อให้ยึดตามค่าล็อกถาวรเท่านั้น
             try {
                 localStorage.removeItem('atom_banana_turso_cfg');
             } catch (e) {}
 
-            // แสดงตัวละครเริ่มต้นในหน้าสมัครสมาชิก
+            // แสดงตัวละครเริ่มต้นในหน้าสมัครสมาชิก และเตรียมปุ่มควบคุมมินิเกม
             updateAuthAvatarPreview('male');
+            initMinigameControls();
 
             // เชื่อมต่อฐานข้อมูล Turso อัตโนมัติทันทีที่เปิดเกม
             await initTursoAutoConnection();
 
-            // ตรวจสอบเซสชันเดิมของผู้เล่น
+            // กู้คืนเซสชันล่าสุดอัตโนมัติหากผู้เล่นเคยล็อกอินค้างไว้
             try {
-                const savedSessionKey = localStorage.getItem(CURRENT_SESSION_KEY);
-                if (savedSessionKey) {
+                const activeKey = localStorage.getItem(CURRENT_SESSION_KEY);
+                if (activeKey) {
                     const localDB = getLocalUsersDB();
-                    let user = localDB[savedSessionKey];
-                    if (user) {
-                        const remoteUser = await fetchUserFromTurso(user.username);
-                        if (remoteUser && (remoteUser.updatedAt || 0) > (user.updatedAt || 0)) {
-                            user = remoteUser;
+                    let foundUser = localDB[activeKey] || null;
+                    if (foundUser) {
+                        const remoteUser = await fetchUserFromTurso(foundUser.username);
+                        if (remoteUser && (remoteUser.updatedAt || 0) >= (foundUser.updatedAt || 0)) {
+                            foundUser = remoteUser;
                         }
-                        currentUser = normalizeLoadedUser(user);
+                        currentUser = normalizeLoadedUser(foundUser);
                         saveLocalUser(currentUser, false);
                         enterGame();
                     }
                 }
             } catch (err) {
-                console.warn('ไม่สามารถโหลดเซสชันเดิมได้:', err);
+                console.warn('Auto-restore session skipped:', err);
             }
         };
     </script>
